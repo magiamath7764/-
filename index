@@ -1,0 +1,3504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="習慣ナビ">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f766e">
+  <title>習慣ナビ｜健康・減量・姿勢サポート</title>
+  <!-- データURIのSVGファビコン -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f766e'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%23ffffff' stroke-width='10' stroke-opacity='0.25'/%3E%3Cpath d='M42 66l15 15 30-34' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    /* =====================================================================
+       デザインシステム＆モバイルファースト基盤
+       ===================================================================== */
+    :root {
+      --bg-body: #f2f6f5;
+      --bg-card: #ffffff;
+      --bg-subtle: #edf3f2;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #dce5e3;
+
+      /* メイン（ティール系） */
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ecfdf5;
+      --primary-border: #99f6e4;
+
+      /* 夜ケア（インディゴ系） */
+      --night: #4338ca;
+      --night-dark: #3730a3;
+      --night-soft: #eef2ff;
+      --night-border: #c7d2fe;
+
+      /* ステータス */
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+
+      /* カテゴリバッジ */
+      --cat-water-bg: #e0f2fe; --cat-water-fg: #0369a1;
+      --cat-wup-bg: #ffedd5;   --cat-wup-fg: #c2410c;
+      --cat-train-bg: #fee2e2; --cat-train-fg: #b91c1c;
+      --cat-rest-bg: #f1f5f9;  --cat-rest-fg: #475569;
+      --cat-jog-bg: #dcfce7;   --cat-jog-fg: #15803d;
+      --cat-off-bg: #f3e8ff;   --cat-off-fg: #7e22ce;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --nav-h: 64px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      min-height: 44px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* flex / grid 子要素のはみ出し完全防止 */
+    .app-wrap, .card, .form-group, .metric-card, .quota-box, .history-item, .timer-box, .banner-box, .slot-btn {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =====================================================================
+       トースト＆警告バナー
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .warn-banner {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       トップヘッダー
+       ===================================================================== */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .header-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sound-pill-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sound-pill-btn.on {
+      border-color: var(--primary-border);
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .status-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .status-pill.done-normal {
+      background-color: var(--success-soft);
+      color: var(--success);
+      border-color: transparent;
+    }
+
+    .status-pill.done-min {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    /* =====================================================================
+       共通カード・見出し・ボタン
+       ===================================================================== */
+    .tab-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card.night-card {
+      border-color: var(--night-border);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .b-primary { background-color: var(--primary-soft); color: var(--primary); }
+    .b-success { background-color: var(--success-soft); color: var(--success); }
+    .b-amber   { background-color: var(--amber-soft);   color: var(--amber); }
+    .b-danger  { background-color: var(--danger-soft);  color: var(--danger); }
+    .b-night   { background-color: var(--night-soft);   color: var(--night); }
+    .b-muted   { background-color: var(--bg-subtle);    color: var(--text-muted); }
+
+    .btn-subtle {
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* =====================================================================
+       タブ1：ガイド
+       ===================================================================== */
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--bg-card);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      border-radius: var(--radius-sm);
+      padding: 6px 0;
+      min-height: 46px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .day-pill.active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .day-pill .today-tag {
+      font-size: 0.6rem;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      display: none;
+    }
+
+    .day-pill.is-today .today-tag { display: inline-block; }
+    .day-pill.active.is-today .today-tag {
+      background-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* コンテキストバナー＆チップ */
+    .context-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .banner-box {
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .banner-amber {
+      background-color: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+    }
+
+    .banner-action-btn {
+      align-self: flex-start;
+      border: none;
+      border-radius: var(--radius-sm);
+      background-color: var(--amber);
+      color: #ffffff;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--primary-border);
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .quick-chip.night-chip {
+      border-color: var(--night-border);
+      background-color: var(--night-soft);
+      color: var(--night);
+    }
+
+    /* モード切替トグル */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: var(--bg-card);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-sub);
+      padding: 9px 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+
+    .mode-btn.active-normal {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .mode-btn.active-min {
+      background-color: var(--amber);
+      color: #ffffff;
+    }
+
+    /* 進捗バー */
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.amber   { background-color: var(--amber); }
+    .progress-fill.night   { background-color: var(--night); }
+    .progress-fill.success { background-color: var(--success); }
+
+    /* ステップカード */
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .cat-water { background: var(--cat-water-bg); color: var(--cat-water-fg); }
+    .cat-wup   { background: var(--cat-wup-bg);   color: var(--cat-wup-fg); }
+    .cat-train { background: var(--cat-train-bg); color: var(--cat-train-fg); }
+    .cat-rest  { background: var(--cat-rest-bg);  color: var(--cat-rest-fg); }
+    .cat-jog   { background: var(--cat-jog-bg);   color: var(--cat-jog-fg); }
+    .cat-off   { background: var(--cat-off-bg);   color: var(--cat-off-fg); }
+    .cat-night { background: var(--night-soft);   color: var(--night); }
+
+    .step-count {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .step-target {
+      align-self: flex-start;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-weight: 800;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .step-target.amber { background-color: var(--amber-soft); color: var(--amber); }
+    .step-target.night { background-color: var(--night-soft); color: var(--night); }
+
+    .step-tip {
+      margin: 0;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    /* 内蔵デジタルタイマー */
+    .timer-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-box.night-timer {
+      background-color: #f1f5f9;
+      border-color: var(--night-border);
+    }
+
+    .timer-digits {
+      font-size: 3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .timer-digits.done { color: var(--success); }
+
+    .timer-btn-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .timer-adjust-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .t-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .t-btn-start {
+      border: none;
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .t-btn-start.night { background-color: var(--night); }
+    .t-btn-start.running { background-color: var(--amber); }
+
+    .step-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 2.2fr;
+      gap: 8px;
+    }
+
+    .nav-prev {
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 13px 10px;
+      cursor: pointer;
+    }
+
+    .nav-prev:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .nav-next {
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      padding: 13px 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .nav-next.amber { background-color: var(--amber); box-shadow: 0 3px 10px rgba(217, 119, 6, 0.22); }
+    .nav-next.night { background-color: var(--night); box-shadow: 0 3px 10px rgba(67, 56, 202, 0.22); }
+
+    /* 達成カード */
+    .complete-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 6px 2px;
+    }
+
+    .complete-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background-color: var(--success-soft);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+
+    .complete-circle.amber { background-color: var(--amber-soft); color: var(--amber); }
+    .complete-circle.night { background-color: var(--night-soft); color: var(--night); }
+
+    .post-feel-panel {
+      width: 100%;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 折りたたみパネル */
+    .accordion {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .accordion summary {
+      list-style: none;
+      padding: 13px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 46px;
+    }
+
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::after {
+      content: "▼";
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+    .accordion[open] summary::after { transform: rotate(180deg); }
+
+    .accordion-body {
+      padding: 0 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-jump-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .jump-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .jump-btn.current {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .jump-btn.done { opacity: 0.65; }
+
+    .jump-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .jump-btn.done .jump-num {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    /* タイムスケジュール表 */
+    .sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .sched-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .sched-table td:first-child {
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+      width: 82px;
+    }
+
+    .sched-table tr.now-row {
+      background-color: var(--primary-soft);
+      font-weight: 800;
+    }
+
+    .safety-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      margin: 0;
+    }
+
+    /* =====================================================================
+       タブ2：食事枠
+       ===================================================================== */
+    .week-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .week-btn {
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .week-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .base-meal-card {
+      background-color: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.79rem;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .quota-box {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quota-box.over {
+      background-color: var(--danger-soft);
+      border: 1px solid #fecaca;
+    }
+
+    .quota-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .quota-big {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quota-box.over .quota-big { color: var(--danger); }
+
+    .toggle-row-btn {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toggle-row-btn.active {
+      background-color: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .meal-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .meal-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .meal-btn {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .meal-btn.main-btn { background-color: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .meal-btn.fun-btn  { background-color: var(--amber-soft);   border-color: var(--amber);   color: var(--amber); }
+    .meal-btn small { font-size: 0.66rem; font-weight: 700; opacity: 0.9; }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .log-chip {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slot-btn {
+      border: 2px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .slot-btn.healthy { background-color: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .slot-btn.free    { background-color: var(--amber-soft);   border-color: var(--amber);   color: var(--amber); }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .check-item.checked {
+      background-color: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .check-item.night-checked {
+      background-color: var(--night-soft);
+      border-color: var(--night);
+      color: var(--night);
+    }
+
+    .check-item.highlight {
+      border: 2px solid var(--amber);
+      background-color: var(--amber-soft);
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       タブ3：体重・疲労
+       ===================================================================== */
+    .summary-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .metric-lbl { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+    .metric-val { font-size: 1.18rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .metric-val.primary { color: var(--primary); }
+    .metric-sub { font-size: 0.67rem; color: var(--text-sub); font-weight: 600; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* iOS Safari等でもはみ出し完全防止 */
+    input[type="date"], input[type="number"], input[type="text"], select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      display: block;
+      padding: 11px 12px;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .weight-adjust-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .adj-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .choice-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .choice-btn {
+      border: 2px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      border-radius: var(--radius-sm);
+      padding: 9px 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .choice-btn.sel-good   { background-color: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .choice-btn.sel-normal { background-color: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .choice-btn.sel-tired  { background-color: var(--amber-soft);   border-color: var(--amber);   color: var(--amber); }
+    .choice-btn.sel-worse  { background-color: var(--danger-soft);  border-color: var(--danger);  color: var(--danger); }
+
+    .err-box {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .range-pills {
+      display: inline-flex;
+      background-color: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 3px;
+    }
+
+    .range-btn {
+      min-height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .range-btn.active {
+      background-color: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-box {
+      width: 100%;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-box {
+      width: 100%;
+      text-align: center;
+      padding: 20px 12px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .history-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      min-height: 34px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-btn.del { color: var(--danger); }
+
+    /* =====================================================================
+       タブ4：夜ケア
+       ===================================================================== */
+    .night-hero {
+      background: linear-gradient(135deg, #312e81 0%, #4338ca 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .night-hero h2 { margin: 0; font-size: 1.02rem; font-weight: 800; }
+    .night-hero p  { margin: 2px 0 0; font-size: 0.76rem; opacity: 0.9; }
+
+    .valve-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .valve-btn {
+      border: 2px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      border-radius: var(--radius-md);
+      padding: 11px 8px;
+      font-size: 0.81rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .valve-btn.sel-ok   { background-color: var(--night-soft); border-color: var(--night); color: var(--night); }
+    .valve-btn.sel-late { background-color: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+    .course-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .course-btn {
+      border: 1.5px solid var(--border);
+      background-color: #f1f5f9;
+      color: var(--text-sub);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+
+    .course-btn.active {
+      background-color: var(--night);
+      border-color: var(--night);
+      color: #ffffff;
+    }
+
+    .ref-list {
+      margin: 4px 0 6px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    /* =====================================================================
+       下部固定4タブナビゲーション
+       ===================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 1000;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      height: var(--nav-h);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-tab .nav-ico { font-size: 1.15rem; line-height: 1; }
+    .nav-tab.active { color: var(--primary); }
+    .nav-tab.active.night-tab { color: var(--night); }
+
+    /* =====================================================================
+       カスタムモーダル
+       ===================================================================== */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title { margin: 0; font-size: 1.02rem; font-weight: 800; }
+    .modal-desc  { margin: 0; font-size: 0.86rem; color: var(--text-sub); line-height: 1.5; }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .m-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .m-cancel  { background-color: var(--bg-subtle); color: var(--text-main); }
+    .m-primary { background-color: var(--primary); color: #ffffff; }
+    .m-danger  { background-color: var(--danger); color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-wrap">
+    <div id="storageWarn" class="warn-banner hidden">
+      ブラウザの保存機能（localStorage）が制限されているため、画面を閉じると記録が消える場合があります。
+    </div>
+
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">習慣ナビ</h1>
+        <span id="headerDate" class="header-date"></span>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnGlobalSound" class="sound-pill-btn on" aria-label="サウンド切替">🔊 音ON</button>
+        <span id="headerStatus" class="status-pill">今日：未完了</span>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         タブ1：ガイド（メイン）
+         ===================================================================== -->
+    <section id="secGuide" class="tab-section">
+      <!-- 曜日切替ピル -->
+      <nav id="dayPills" class="day-pills" aria-label="曜日切替"></nav>
+
+      <!-- コンテキストバナー＆小型チップ -->
+      <div id="contextStack" class="context-stack hidden"></div>
+
+      <!-- 通常 ⇔ 最低ライン 切替トグル -->
+      <div class="mode-switch" role="group" aria-label="モード切替">
+        <button type="button" id="btnModeNormal" class="mode-btn active-normal">通常モード</button>
+        <button type="button" id="btnModeMin" class="mode-btn">最低ライン<br><span style="font-size:0.68rem;font-weight:700;">寝坊・23:15超過・ぐったり</span></button>
+      </div>
+
+      <!-- 現在のステップカード -->
+      <main class="card">
+        <div class="progress-head">
+          <span id="guideSummary"></span>
+          <span id="guideProgressText">ステップ 1 / 1</span>
+        </div>
+        <div class="progress-track">
+          <div id="guideProgressFill" class="progress-fill" style="width:0%;"></div>
+        </div>
+
+        <!-- 実行中ビュー -->
+        <div id="guideStepView" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="step-meta">
+            <span id="stepCat" class="cat-badge cat-water">水分</span>
+            <span id="stepIndexText" class="step-count">1 / 1</span>
+          </div>
+          <h2 id="stepTitle" class="step-title"></h2>
+          <div id="stepTarget" class="step-target"></div>
+          <p id="stepTip" class="step-tip"></p>
+
+          <!-- 内蔵カウントダウンタイマー -->
+          <div id="guideTimerBox" class="timer-box hidden">
+            <div id="guideTimerDigits" class="timer-digits">00:00</div>
+            <div class="timer-btn-grid">
+              <button type="button" id="btnGuideTimerToggle" class="t-btn t-btn-start">開始</button>
+              <button type="button" id="btnGuideTimerReset" class="t-btn">リセット</button>
+              <button type="button" id="btnGuideTimerPlus10" class="t-btn">+10秒</button>
+            </div>
+            <!-- スロージョグ本編用 +60秒 / -60秒 -->
+            <div id="jogAdjustRow" class="timer-adjust-row hidden">
+              <button type="button" id="btnJogMinus60" class="t-btn" style="flex:1;">-60秒</button>
+              <button type="button" id="btnJogPlus60" class="t-btn" style="flex:1;">+60秒</button>
+            </div>
+          </div>
+
+          <div class="step-nav-row">
+            <button type="button" id="btnGuidePrev" class="nav-prev">戻る</button>
+            <button type="button" id="btnGuideNext" class="nav-next">次へ（完了）</button>
+          </div>
+        </div>
+
+        <!-- 全ステップ完了ビュー -->
+        <div id="guideCompleteView" class="complete-box hidden">
+          <div id="guideCompleteIcon" class="complete-circle">✓</div>
+          <h2 id="guideCompleteTitle" style="margin:0;font-size:1.22rem;font-weight:800;">今日のメニュー完了！</h2>
+          <p id="guideCompleteDesc" style="margin:0;font-size:0.86rem;color:var(--text-sub);"></p>
+
+          <div class="post-feel-panel">
+            <span style="font-size:0.8rem;font-weight:800;color:var(--text-sub);">運動後の体調ログ（体重・疲労タブと連動）</span>
+            <div id="postFeelRow" class="choice-3">
+              <button type="button" class="choice-btn" data-pf="refreshed">スッキリ</button>
+              <button type="button" class="choice-btn" data-pf="same">変化なし</button>
+              <button type="button" class="choice-btn" data-pf="worse">だるさ増</button>
+            </div>
+          </div>
+
+          <button type="button" id="btnGuideResetDay" class="btn-subtle" style="width:100%;">この日の進捗をリセット</button>
+        </div>
+      </main>
+
+      <!-- 折りたたみ1：今日の全ステップ一覧 -->
+      <details class="accordion">
+        <summary><span id="jumpListTitle">今日の全ステップ一覧</span></summary>
+        <div class="accordion-body">
+          <ul id="jumpList" class="step-jump-list"></ul>
+        </div>
+      </details>
+
+      <!-- 折りたたみ2：火・木 朝タイムスケジュール -->
+      <details class="accordion">
+        <summary>火・木 朝タイムスケジュール（6:30〜8:10）</summary>
+        <div class="accordion-body">
+          <table class="sched-table" id="morningSchedTable">
+            <tbody>
+              <tr data-start="375" data-end="390"><td>6:15</td><td>暖房タイマーON（冷え・血圧対策）</td></tr>
+              <tr data-start="390" data-end="395"><td>6:30〜6:35</td><td>起床・トイレ・体重測定・水コップ1杯</td></tr>
+              <tr data-start="395" data-end="405"><td>6:35〜6:45</td><td>朝瞑想（10分）</td></tr>
+              <tr data-start="405" data-end="418"><td>6:45〜6:58</td><td>運動13分（※6:55カットオフ：超過時は最低ラインへ）</td></tr>
+              <tr data-start="418" data-end="430"><td>6:58〜7:10</td><td>汗拭き・朝食調理（12分）</td></tr>
+              <tr data-start="430" data-end="447"><td>7:10〜7:27</td><td>朝食（17分）</td></tr>
+              <tr data-start="447" data-end="457"><td>7:27〜7:37</td><td>歯磨き（10分）</td></tr>
+              <tr data-start="457" data-end="475"><td>7:37〜7:55</td><td>身支度・着替え・持ち物確認（18分）</td></tr>
+              <tr data-start="475" data-end="490"><td>7:55〜8:10</td><td>予備バッファ（15分）→ 8:10出発</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p class="safety-footer">※痛み・しびれ・めまい・動悸が出たらすぐ中止してください。</p>
+    </section>
+
+    <!-- =====================================================================
+         タブ2：食事枠
+         ===================================================================== -->
+    <section id="secMeal" class="tab-section hidden">
+      <div class="week-bar">
+        <button type="button" id="btnMealPrevW" class="week-btn">← 前週</button>
+        <span id="mealWeekLabel" class="week-label">今週</span>
+        <button type="button" id="btnMealNextW" class="week-btn">次週 →</button>
+      </div>
+
+      <!-- 平日朝・夜の基準ミニカード -->
+      <div class="base-meal-card">
+        <div><strong>平日朝：</strong>納豆1パック・卵1個・トマトジュース200cc・パスタ70g</div>
+        <div><strong>平日夜：</strong>Huelドリンク</div>
+      </div>
+
+      <!-- 平日昼（週5日） -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">平日昼（週5日）</h2>
+          <span id="lunchCountBadge" class="mini-badge b-muted">記録 0 / 5</span>
+        </div>
+
+        <button type="button" id="btnDrinkToggle" class="toggle-row-btn">
+          <span>今週は飲み会あり（楽しみ枠 2→1回）</span>
+          <span id="drinkPill" class="mini-badge b-muted">なし</span>
+        </button>
+
+        <div id="funQuotaBox" class="quota-box">
+          <div class="quota-top">
+            <span style="font-size:0.8rem;font-weight:800;color:var(--text-sub);">楽しみ枠の残り</span>
+            <span id="funQuotaBig" class="quota-big">残り 2 / 2回</span>
+          </div>
+          <div class="progress-track">
+            <div id="funQuotaBar" class="progress-fill" style="width:0%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted);font-weight:700;">
+            <span id="mainCountText">主力：0回（目安3〜4回）</span>
+            <span id="funHintText">週1〜2回が目安</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">主力（目安3〜4回・枠消費なし）</span>
+          <div class="meal-grid-2">
+            <button type="button" class="meal-btn main-btn" data-mtype="main" data-mname="海鮮丼">
+              <span>海鮮丼</span><small>ご飯普通以下</small>
+            </button>
+            <button type="button" class="meal-btn main-btn" data-mtype="main" data-mname="定食">
+              <span>定食</span><small>焼き・刺身系</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">楽しみ枠（枠を1消費）</span>
+          <div class="meal-grid-3">
+            <button type="button" class="meal-btn fun-btn" data-mtype="fun" data-mname="ケバブ">
+              <span>ケバブ</span><small>ソース少なめ</small>
+            </button>
+            <button type="button" class="meal-btn fun-btn" data-mtype="fun" data-mname="ラーメン">
+              <span>ラーメン</span><small>スープ残す</small>
+            </button>
+            <button type="button" class="meal-btn fun-btn" data-mtype="fun" data-mname="カレー＆ナン">
+              <span>カレー＆ナン</span><small>おかわり無し</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">記録済みログ（タップで取り消し）</span>
+          <div id="lunchLogChips" class="chip-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 休日4食（土日3対1配分） -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">休日4食（土日 3対1配分）</h2>
+          <span id="wkndSummaryBadge" class="mini-badge b-primary">自由枠 残り1 / 整え 0</span>
+        </div>
+        <p style="margin:0;font-size:0.78rem;color:var(--text-sub);">
+          タップで「未記録 → 整えた → 自由枠」を切替。3食を整え、1食を自由枠にします。
+        </p>
+
+        <div class="meal-grid-2" id="wkndSlotGrid">
+          <button type="button" class="slot-btn" data-slot="satLunch"><span style="font-size:0.76rem;">土曜 昼</span><span class="slot-st">未記録</span></button>
+          <button type="button" class="slot-btn" data-slot="satDinner"><span style="font-size:0.76rem;">土曜 夜</span><span class="slot-st">未記録</span></button>
+          <button type="button" class="slot-btn" data-slot="sunLunch"><span style="font-size:0.76rem;">日曜 昼</span><span class="slot-st">未記録</span></button>
+          <button type="button" class="slot-btn" data-slot="sunDinner"><span style="font-size:0.76rem;">日曜 夜</span><span class="slot-st">未記録</span></button>
+        </div>
+
+        <div id="wkndOverWarn" class="err-box hidden">
+          自由枠が2食以上になっています。残りの食事は焼き南蛮など酸味系・油控えめで整えましょう。
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">休日の食べすぎ防止4ルール（週ごとリセット）</span>
+          <div id="wkndRuleList" class="check-list">
+            <button type="button" class="check-item" data-rkey="isolate">
+              <span class="check-box"></span>
+              <span>先取り隔離（1人前だけ皿へ、残りは保存容器・パンは粗熱後カット冷凍）</span>
+            </button>
+            <button type="button" class="check-item" data-rkey="oil">
+              <span class="check-box"></span>
+              <span>油大さじ1上限計量＆酸味活用（南蛮漬けは揚げずに焼く）</span>
+            </button>
+            <button type="button" class="check-item" data-rkey="pasta">
+              <span class="check-box"></span>
+              <span>パスタ乾麺80〜100g計量（高脂質×高糖質の同時盛り回避）</span>
+            </button>
+            <button type="button" class="check-item" data-rkey="snack">
+              <span class="check-box"></span>
+              <span>15〜16時の先回り補食（100〜150kcal高タンパク）</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         タブ3：体重・疲労
+         ===================================================================== -->
+    <section id="secLog" class="tab-section hidden">
+      <!-- サマリーカード3枚 -->
+      <div class="summary-3">
+        <div class="metric-card">
+          <span class="metric-lbl">最新体重</span>
+          <span id="sumLatestW" class="metric-val">--.- kg</span>
+          <span id="sumLatestD" class="metric-sub">記録なし</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-lbl">7日移動平均</span>
+          <span id="sumAvg7W" class="metric-val primary">--.- kg</span>
+          <span id="sumAvg7C" class="metric-sub">記録なし</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-lbl">目標64.0kgまで</span>
+          <span id="sumRemainW" class="metric-val">--.- kg</span>
+          <span id="sumRemainPct" class="metric-sub">進捗 0%</span>
+        </div>
+      </div>
+
+      <!-- 71.0kg → 64.0kg 進捗バー -->
+      <div class="card" style="padding:12px 14px;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;">
+          <span>開始 71.0kg → 目標 64.0kg</span>
+          <span id="goalBarLabel" style="color:var(--primary);">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="goalBarFill" class="progress-fill success" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- 3秒クイック記録カード -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3秒クイック記録</h2>
+          <span id="logFormModeHint" style="font-size:0.73rem;color:var(--text-muted);font-weight:700;"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="logDate">日付</label>
+          <input type="date" id="logDate">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="logWeight">
+            <span>体重（kg・30〜200）</span>
+            <span id="prevWeightHint" style="font-weight:600;color:var(--text-muted);"></span>
+          </label>
+          <input type="number" id="logWeight" step="0.1" min="30" max="200" inputmode="decimal" placeholder="例: 70.5" style="text-align:center;">
+          <div class="weight-adjust-row">
+            <button type="button" class="adj-btn" data-adj="-0.5">-0.5</button>
+            <button type="button" class="adj-btn" data-adj="-0.1">-0.1</button>
+            <button type="button" class="adj-btn" data-adj="0.1">+0.1</button>
+            <button type="button" class="adj-btn" data-adj="0.5">+0.5</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">朝の疲労度</span>
+          <div id="fatigueRow" class="choice-3">
+            <button type="button" class="choice-btn" data-fat="good">元気</button>
+            <button type="button" class="choice-btn" data-fat="normal">ふつう</button>
+            <button type="button" class="choice-btn" data-fat="tired">ぐったり</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="logMemo">メモ（任意）</label>
+          <input type="text" id="logMemo" maxlength="80" placeholder="睡眠や体調のひとことメモ">
+        </div>
+
+        <div id="logErr" class="err-box hidden"></div>
+
+        <button type="button" id="btnSaveLog" class="btn-primary">記録を保存</button>
+
+        <!-- ぐったり保存時のワンタップ最低ライン切替バナー -->
+        <div id="tiredSwitchBanner" class="banner-box banner-amber hidden">
+          <span>今日はぐったりモードです。ガイドを最低ラインへ切り替えますか？</span>
+          <button type="button" id="btnTiredToMin" class="banner-action-btn">ガイドを最低ラインへ切替 →</button>
+        </div>
+      </div>
+
+      <!-- 自前SVGグラフ -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">体重推移グラフ</h2>
+          <div class="range-pills">
+            <button type="button" id="btnGraph14" class="range-btn active">14日</button>
+            <button type="button" id="btnGraph30" class="range-btn">30日</button>
+          </div>
+        </div>
+        <div id="svgChartBox" class="chart-box"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.73rem;color:var(--text-sub);font-weight:700;">
+          <span><span style="display:inline-block;width:14px;height:3px;background:var(--primary);vertical-align:middle;margin-right:4px;"></span>7日移動平均</span>
+          <span><span style="display:inline-block;width:14px;height:2px;background:var(--text-muted);opacity:0.55;vertical-align:middle;margin-right:4px;"></span>単日体重</span>
+          <span><span style="display:inline-block;width:14px;border-top:2px dashed var(--success);vertical-align:middle;margin-right:4px;"></span>目標64.0kg</span>
+        </div>
+      </div>
+
+      <!-- 最近の記録一覧 -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">最近の記録</h2>
+          <span id="historyCount" class="mini-badge b-muted">0件</span>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <!-- データ管理（JSONバックアップ） -->
+      <div class="card">
+        <h2 class="card-title">データ管理（JSONバックアップ）</h2>
+        <p style="margin:0;font-size:0.8rem;color:var(--text-sub);">端末変更やデータ消去に備え、全記録をJSONで書き出し・復元できます。</p>
+        <div class="meal-grid-2">
+          <button type="button" id="btnExportJson" class="btn-subtle">JSONエクスポート</button>
+          <button type="button" id="btnImportJson" class="btn-subtle">JSONインポート</button>
+        </div>
+        <input type="file" id="fileImportJson" accept="application/json,.json" class="hidden">
+        <div id="backupErr" class="err-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         タブ4：夜ケア
+         ===================================================================== -->
+    <section id="secNight" class="tab-section hidden">
+      <div class="night-hero">
+        <div>
+          <h2>夜ケア＆前夜準備</h2>
+          <p>スマホ首・骨盤後傾をリセットして23:15までに就寝</p>
+        </div>
+        <span id="nightHeroBadge" class="mini-badge" style="background:rgba(255,255,255,0.2);color:#fff;">未完了</span>
+      </div>
+
+      <!-- 23:15 就寝安全弁カード -->
+      <div class="card night-card">
+        <div class="card-head">
+          <h3 class="card-title">23:15 就寝安全弁</h3>
+          <span id="tomorrowTag" class="mini-badge b-night"></span>
+        </div>
+        <div class="valve-grid">
+          <button type="button" id="btnValveOk" class="valve-btn">23:15までに寝られそう<br><span style="font-size:0.7rem;">（明日6:30起き）</span></button>
+          <button type="button" id="btnValveLate" class="valve-btn">23:15を超えそう<br><span style="font-size:0.7rem;">（明日6:45＋火木最低ライン）</span></button>
+        </div>
+        <div id="valveNotice" class="banner-box banner-amber hidden"></div>
+      </div>
+
+      <!-- 姿勢ケア2〜4分ガイド＋内蔵タイマー -->
+      <div class="card night-card">
+        <div class="card-head">
+          <h3 class="card-title">姿勢ケア（2〜4分ガイド）</h3>
+          <span id="nightProgText" style="font-size:0.8rem;font-weight:800;color:var(--night);">0%</span>
+        </div>
+
+        <div id="nightCoursePills" class="course-pills">
+          <button type="button" class="course-btn active" data-course="full">フル4種目<br><span style="font-weight:600;">約3分半</span></button>
+          <button type="button" class="course-btn" data-course="neck">首・胸だけ<br><span style="font-weight:600;">約2分</span></button>
+          <button type="button" class="course-btn" data-course="pelvis">骨盤だけ<br><span style="font-weight:600;">約2分</span></button>
+        </div>
+
+        <div class="progress-track">
+          <div id="nightProgFill" class="progress-fill night" style="width:0%;"></div>
+        </div>
+
+        <div id="nightStepView" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="step-meta">
+            <span id="nightStepCat" class="cat-badge cat-night">首リセット</span>
+            <span id="nightStepCount" class="step-count">1 / 6</span>
+          </div>
+          <h4 id="nightStepTitle" class="step-title"></h4>
+          <div id="nightStepTarget" class="step-target night"></div>
+          <p id="nightStepTip" class="step-tip"></p>
+
+          <div class="timer-box night-timer">
+            <div id="nightTimerDigits" class="timer-digits">00:45</div>
+            <div class="timer-btn-grid">
+              <button type="button" id="btnNightTimerToggle" class="t-btn t-btn-start night">開始</button>
+              <button type="button" id="btnNightTimerReset" class="t-btn">リセット</button>
+              <button type="button" id="btnNightTimerPlus10" class="t-btn">+10秒</button>
+            </div>
+          </div>
+
+          <div class="step-nav-row">
+            <button type="button" id="btnNightPrev" class="nav-prev">戻る</button>
+            <button type="button" id="btnNightNext" class="nav-next night">次へ（完了）</button>
+          </div>
+        </div>
+
+        <div id="nightCompleteView" class="complete-box hidden">
+          <div class="complete-circle night">✓</div>
+          <h4 style="margin:0;font-size:1.18rem;font-weight:800;">今日の夜ケア完了！</h4>
+          <p style="margin:0;font-size:0.85rem;color:var(--text-sub);">首と骨盤の緊張がほぐれました。ゆっくりお休みください。</p>
+          <button type="button" id="btnNightReset" class="btn-subtle" style="width:100%;">夜ケアをやり直す</button>
+        </div>
+      </div>
+
+      <!-- 夜ルーティン＆前夜準備チェックリスト -->
+      <div class="card night-card">
+        <div class="card-head">
+          <h3 class="card-title">夜ルーティン＆前夜準備</h3>
+          <span id="nightCheckBadge" class="mini-badge b-night">0 / 4</span>
+        </div>
+        <div id="nightCheckList" class="check-list"></div>
+      </div>
+
+      <!-- 職場＆自宅の姿勢環境リファレンス -->
+      <details class="accordion">
+        <summary>職場＆自宅の姿勢環境リファレンス</summary>
+        <div class="accordion-body">
+          <strong style="font-size:0.84rem;color:var(--primary);">【職場：外付けモニター＋眼鏡】</strong>
+          <ul class="ref-list">
+            <li>距離40cm以上（ワイド50cm以上）、画面上端を目線〜やや下に配置</li>
+            <li>背もたれに背中をつけたまま読める大きさまで表示倍率をアップ</li>
+            <li>PC距離（約50cm）に眼鏡の度数が合っているか点検</li>
+            <li>トイレ・5階階段移動のついでに肩甲骨寄せ＋遠くを20秒見る</li>
+          </ul>
+          <strong style="font-size:0.84rem;color:var(--primary);">【自宅・床（6割）】</strong>
+          <ul class="ref-list">
+            <li>折りたたみタオル・座布団をお尻の後ろ半分に敷いて5〜10cm高くする</li>
+            <li>ソファを背もたれにした床座りはNG</li>
+            <li>スマホを見る時は膝クッションに肘を乗せて画面を高く保つ</li>
+          </ul>
+          <strong style="font-size:0.84rem;color:var(--primary);">【自宅・ソファ（4割）】</strong>
+          <ul class="ref-list">
+            <li>奥まで深く座り、腰の後ろにクッション（または丸めタオル）を挟む</li>
+            <li>疲れて丸まるくらいなら、割り切って横になって休む</li>
+          </ul>
+        </div>
+      </details>
+
+      <p class="safety-footer">※痛み・しびれ・めまいが出たらすぐ中止してください。</p>
+    </section>
+  </div>
+
+  <!-- 下部固定4タブナビゲーション -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <div class="bottom-nav-inner">
+      <button type="button" id="navGuide" class="nav-tab active"><span class="nav-ico">▶</span><span>ガイド</span></button>
+      <button type="button" id="navMeal"  class="nav-tab"><span class="nav-ico">◎</span><span>食事枠</span></button>
+      <button type="button" id="navLog"   class="nav-tab"><span class="nav-ico">▤</span><span>体重・疲労</span></button>
+      <button type="button" id="navNight" class="nav-tab"><span class="nav-ico">☾</span><span>夜ケア</span></button>
+    </div>
+  </nav>
+
+  <!-- 汎用カスタム確認モーダル -->
+  <div id="confirmModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle" class="modal-title">確認</h3>
+      <p id="confirmDesc" class="modal-desc"></p>
+      <div class="modal-btns">
+        <button type="button" id="btnConfirmCancel" class="m-btn m-cancel">キャンセル</button>
+        <button type="button" id="btnConfirmOk" class="m-btn m-danger">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 習慣ナビ（最終版）
+     * - 単一HTML・完全オフライン動作
+     * - localStorage キー: habit_nav_v4（旧キー habit_support_app_v2 からの互換移行付き）
+     * - Date.now() 差分タイマー / Screen Wake Lock API / Web Audio API 2音チャイム
+     */
+    (function () {
+      "use strict";
+
+      // =====================================================================
+      // 0. Canvas で 180x180 PNG の apple-touch-icon を動的生成
+      // =====================================================================
+      function setupAppleTouchIcon() {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          // 背景（ティール）
+          ctx.fillStyle = "#0f766e";
+          ctx.fillRect(0, 0, 180, 180);
+
+          // 淡いリング
+          ctx.beginPath();
+          ctx.arc(90, 90, 56, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 12;
+          ctx.stroke();
+
+          // チェックマーク
+          ctx.beginPath();
+          ctx.moveTo(60, 93);
+          ctx.lineTo(81, 114);
+          ctx.lineTo(124, 68);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 15;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.stroke();
+
+          const link = document.createElement("link");
+          link.rel = "apple-touch-icon";
+          link.sizes = "180x180";
+          link.href = canvas.toDataURL("image/png");
+          document.head.appendChild(link);
+        } catch (e) {}
+      }
+      setupAppleTouchIcon();
+
+      // =====================================================================
+      // 1. 日付ユーティリティ
+      // =====================================================================
+      const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+      const DAY_JP = { mon: "月", tue: "火", wed: "水", thu: "木", fri: "金", sat: "土", sun: "日" };
+
+      function fmtDateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function parseDateKey(str) {
+        const [y, m, d] = str.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function addDays(str, delta) {
+        const dt = parseDateKey(str);
+        dt.setDate(dt.getDate() + delta);
+        return fmtDateKey(dt);
+      }
+      function getDayKey(d) {
+        return ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d.getDay()];
+      }
+      function fmtJpDate(str) {
+        const dt = parseDateKey(str);
+        const w = ["日", "月", "火", "水", "木", "金", "土"][dt.getDay()];
+        return `${dt.getMonth() + 1}/${dt.getDate()}(${w})`;
+      }
+      function getWeekStart(str) {
+        const dt = parseDateKey(str);
+        const diff = dt.getDay() === 0 ? -6 : 1 - dt.getDay();
+        dt.setDate(dt.getDate() + diff);
+        return fmtDateKey(dt);
+      }
+      function fmtWeekRange(startStr) {
+        const endStr = addDays(startStr, 6);
+        const isCurr = startStr === getWeekStart(TODAY_STR);
+        const label = `${fmtJpDate(startStr)}〜${fmtJpDate(endStr)}`;
+        return isCurr ? `今週 ${label}` : label;
+      }
+
+      const NOW = new Date();
+      const TODAY_STR = fmtDateKey(NOW);
+      const TODAY_DAY = getDayKey(NOW);
+      const YESTERDAY_STR = addDays(TODAY_STR, -1);
+      const TOMORROW_STR = addDays(TODAY_STR, 1);
+      const TOMORROW_DAY = getDayKey(parseDateKey(TOMORROW_STR));
+      const IS_TODAY_TRAIN = (TODAY_DAY === "tue" || TODAY_DAY === "thu");
+      const IS_TOMORROW_TRAIN = (TOMORROW_DAY === "tue" || TOMORROW_DAY === "thu");
+
+      // =====================================================================
+      // 2. 曜日別ステップデータ（全要件を正確に収録）
+      // =====================================================================
+      const COMMON_WUP = [
+        { cat: "水分", title: "水分補給", target: "常温の水か白湯をコップ1杯", seconds: 0, tip: "起床直後は軽い脱水状態です。空腹でふらつく場合はトマトジュースを数口飲んでから始めましょう。" },
+        { cat: "W-up", title: "W-up① その場足踏み＋腕振り", target: "30秒", seconds: 30, tip: "骨盤を後ろに倒さず背筋を軽く伸ばして太ももを上げます。呼吸を止めずに血流を上げます。" },
+        { cat: "W-up", title: "W-up② 肩甲骨回し", target: "30秒（前後各10回）", seconds: 30, tip: "両手を肩に置き、肘で大きく前回し10回・後ろ回し10回。スマホ首の土台をほぐします。" },
+        { cat: "W-up", title: "W-up③ キャット＆カウ", target: "40秒（6〜8回）", seconds: 40, tip: "四つん這いで骨盤から前後に動かします。腰を強く反らさず、優しく丸めて胸を開きます。" },
+        { cat: "W-up", title: "W-up④ 股関節回し", target: "40秒（左右外内各5回）", seconds: 40, tip: "片膝を上げて外回し・内回しを左右各5回。バランスが取りにくければ壁に手をついてOKです。" },
+        { cat: "W-up", title: "W-up⑤ 浅めのハーフスクワット", target: "30秒（ゆっくり10回）", seconds: 30, tip: "通常の半分の深さでゆっくり10回。膝と股関節に「これから動く合図」を送ります。" }
+      ];
+
+      const ROUTINE = {
+        mon: {
+          summary: "月曜：完全休養（通勤1万歩＋5階階段のみ）",
+          normal: [
+            { cat: "休養", title: "完全休養（通勤1万歩＋5階階段のみ）", target: "追加運動なし", seconds: 0, tip: "日常の1万歩＋5階までの階段移動だけで十分な活動量です。週初めの疲労蓄積を防ぎましょう。" },
+            { cat: "休養", title: "今夜のリマインド（火曜朝トレ準備）", target: "夜にマット＆タオルをセット", seconds: 0, tip: "今夜のストレッチ後、マットとフェイスタオル1枚をそのままセットしておくと火曜朝がスムーズです。" }
+          ],
+          min: [
+            { cat: "休養", title: "今日は完全休養でOK", target: "歩数と階段だけで十分", seconds: 0, tip: "無理せず回復と睡眠を最優先に過ごしましょう。" }
+          ]
+        },
+        tue: {
+          summary: "火曜：朝トレ13分（下半身＋体幹）",
+          normal: [
+            ...COMMON_WUP,
+            { cat: "筋トレ", title: "スクワット", target: "セット 1/3・12〜15回", seconds: 0, tip: "1セット目は浅めで慣らします。腰が丸まらない深さで止め、立ち上がる時に息を吐きます。" },
+            { cat: "休憩", title: "休憩", target: "50秒", seconds: 50, tip: "呼吸を整え、肩の力を抜きます。" },
+            { cat: "筋トレ", title: "スクワット", target: "セット 2/3・12〜15回", seconds: 0, tip: "お尻を後ろに引き、腰が丸まらない深さで止めます。立ち上がる時に息を吐きましょう。" },
+            { cat: "休憩", title: "休憩", target: "50秒", seconds: 50, tip: "水を一口飲み、ラスト1セットに備えます。" },
+            { cat: "筋トレ", title: "スクワット", target: "セット 3/3・12〜15回", seconds: 0, tip: "あと2〜3回できる余力を残して丁寧に終えます。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "45秒", seconds: 45, tip: "マットに仰向けになり、ヒップリフトの準備をします。" },
+            { cat: "筋トレ", title: "ヒップリフト", target: "セット 1/2・15回", seconds: 0, tip: "仰向けで膝を立て、肩〜膝が一直線で1秒キープ。腰を反らさずお尻を締めます。" },
+            { cat: "休憩", title: "休憩", target: "45秒", seconds: 45, tip: "お尻と腰の力を抜いて休ませます。" },
+            { cat: "筋トレ", title: "ヒップリフト", target: "セット 2/2・15回", seconds: 0, tip: "反動を使わず、1秒キープしてゆっくり下ろします。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "45秒", seconds: 45, tip: "うつ伏せになり、最後のプランクへ備えます。" },
+            { cat: "筋トレ", title: "プランク", target: "セット 1/2・35秒", seconds: 35, tip: "肘とつま先（または膝）で支えます。顎を突き出さない・頭を落とさないよう一直線を意識。" },
+            { cat: "休憩", title: "休憩", target: "45秒", seconds: 45, tip: "深呼吸してラスト1セットに備えます。" },
+            { cat: "筋トレ", title: "プランク", target: "セット 2/2・35秒", seconds: 35, tip: "呼吸を止めずにお腹へ軽く力を入れ、頭が落ちない位置をキープします。" }
+          ],
+          min: [
+            { cat: "水分", title: "水分補給", target: "常温の水か白湯をコップ1杯", seconds: 0, tip: "まずはコップ1杯の水で頭と体を起こします。" },
+            { cat: "筋トレ", title: "スクワット × 1セットのみ", target: "15回（これで今日100点！）", seconds: 0, tip: "腰が丸まらない深さで15回だけやって終了。ゼロにせず繋いだだけで100点です！" }
+          ]
+        },
+        wed: {
+          summary: "水曜：完全休養（通勤1万歩＋5階階段のみ）",
+          normal: [
+            { cat: "休養", title: "完全休養（通勤1万歩＋5階階段のみ）", target: "追加運動なし", seconds: 0, tip: "火曜の下半身トレの回復日です。日常の歩数と階段だけで十分です。" },
+            { cat: "休養", title: "今夜のリマインド（木曜朝トレ準備）", target: "夜にマット＆タオルをセット", seconds: 0, tip: "木曜朝はタオルローイングがあるため、今夜のうちにマット横にフェイスタオルを置いておきましょう。" }
+          ],
+          min: [
+            { cat: "休養", title: "今日は完全休養でOK", target: "歩数と階段だけで十分", seconds: 0, tip: "筋肉と神経系をゆっくり休ませます。" }
+          ]
+        },
+        thu: {
+          summary: "木曜：朝トレ13分（上半身＋背中）",
+          normal: [
+            ...COMMON_WUP,
+            { cat: "筋トレ", title: "腕立て伏せ", target: "セット 1/3・8〜12回", seconds: 0, tip: "膝つき・斜め可。顎を突き出さない・腰を反らさないよう頭〜背中一直線で胸から下ろします。" },
+            { cat: "休憩", title: "休憩", target: "60秒", seconds: 60, tip: "腕と肩の力を抜いてしっかり呼吸を整えます。" },
+            { cat: "筋トレ", title: "腕立て伏せ", target: "セット 2/3・8〜12回", seconds: 0, tip: "押し上げる時に息を吐きます。首が前に落ちないよう意識しましょう。" },
+            { cat: "休憩", title: "休憩", target: "60秒", seconds: 60, tip: "ラスト1セットに備えてリラックスします。" },
+            { cat: "筋トレ", title: "腕立て伏せ", target: "セット 3/3・8〜12回", seconds: 0, tip: "フォームが崩れる手前で丁寧に終えます。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "45秒", seconds: 45, tip: "フェイスタオルを持ち、マットにうつ伏せになります。" },
+            { cat: "筋トレ", title: "タオルローイング", target: "セット 1/2・12〜15回", seconds: 0, tip: "うつ伏せでタオルを外へ引きながら胸側へ引き、肩甲骨を寄せます。腰を反らしすぎないこと。" },
+            { cat: "休憩", title: "休憩", target: "45秒", seconds: 45, tip: "肩をすくめないよう脱力します。" },
+            { cat: "筋トレ", title: "タオルローイング", target: "セット 2/2・12〜15回", seconds: 0, tip: "スマホ首対策にも効果的です。背中の真ん中に効かせます。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "45秒", seconds: 45, tip: "四つん這いになり、最後のバードドッグへ備えます。" },
+            { cat: "筋トレ", title: "バードドッグ", target: "セット 1/2・左右各8回", seconds: 0, tip: "四つん這いで右手と左足を水平に伸ばし2秒キープ（交互）。腰が反らない高さで止めます。" },
+            { cat: "休憩", title: "休憩", target: "45秒", seconds: 45, tip: "ラスト1セットに向けて呼吸を整えます。" },
+            { cat: "筋トレ", title: "バードドッグ", target: "セット 2/2・左右各8回", seconds: 0, tip: "体が左右に傾かないようお腹に軽く力を入れて丁寧に終えます。" }
+          ],
+          min: [
+            { cat: "水分", title: "水分補給", target: "常温の水か白湯をコップ1杯", seconds: 0, tip: "まずはコップ1杯の水で頭と体を起こします。" },
+            { cat: "筋トレ", title: "腕立て伏せ（膝つき可）× 1セットのみ", target: "10回（これで今日100点！）", seconds: 0, tip: "顎を突き出さず10回だけやって終了。これで今週の継続を繋ぎました！" }
+          ]
+        },
+        fri: {
+          summary: "金曜：完全休養（通勤1万歩＋5階階段のみ）",
+          normal: [
+            { cat: "休養", title: "完全休養（通勤1万歩＋5階階段のみ）", target: "追加運動なし", seconds: 0, tip: "平日最終日です。通勤歩行と5階階段だけで十分。今夜は睡眠確保を最優先にしましょう。" }
+          ],
+          min: [
+            { cat: "休養", title: "今日は完全休養でOK", target: "歩数と階段だけで十分", seconds: 0, tip: "1週間お疲れさまでした。早めに就寝して疲労を抜きます。" }
+          ]
+        },
+        sat: {
+          summary: "土曜：午前スロージョグ（疲労抜き）",
+          normal: [
+            { cat: "水分", title: "室内準備", target: "3分（180秒）", seconds: 180, tip: "水コップ1杯を飲み、足首・股関節・肩回し。冬は重ね着＋手袋で冷えを防ぎます。" },
+            { cat: "W-up", title: "ウォーキング導入", target: "5分（300秒）", seconds: 300, tip: "外に出ていきなり走らず、やや早歩きで体を温めます。" },
+            { cat: "ジョグ", title: "スロージョグ本編", target: "18分（1080秒・±60秒調整可）", seconds: 1080, isJogMain: true, tip: "歩くのと同じ超スロー（時速5〜6km目安・会話や鼻呼吸ができる楽さ）。信号や坂は歩いてOK！" },
+            { cat: "W-up", title: "クールダウン", target: "4分（240秒）", seconds: 240, tip: "ゆっくり歩いて呼吸を整えて帰宅します。物足りないくらいで終えるのが継続のコツです。" }
+          ],
+          min: [
+            { cat: "ジョグ", title: "ウェアに着替えて外へ出て10分歩くだけ", target: "10分（600秒）", seconds: 600, tip: "1歩も走らなくて100点です！極度の消耗時はマットで5分ストレッチに切り替えてもOKです。" }
+          ]
+        },
+        sun: {
+          summary: "日曜：余力枠（軽い全身筋トレ or 完全休養）",
+          normal: [
+            { cat: "休養", title: "体調チェック", target: "無理なら即「最低ライン」へ", seconds: 0, tip: "脚が重い・強い眠気やだるさがあるなら、迷わず上のボタンで「最低ライン（完全休養）」へ切り替えましょう。" },
+            { cat: "W-up", title: "動的W-up", target: "2分（120秒）", seconds: 120, tip: "足踏み・肩回し・股関節回しで全身を軽く温めます。" },
+            { cat: "筋トレ", title: "スクワット", target: "セット 1/2・12回", seconds: 0, tip: "あと3〜4回できる余力で止めます。" },
+            { cat: "休憩", title: "休憩", target: "50秒", seconds: 50, tip: "呼吸を整えます。" },
+            { cat: "筋トレ", title: "スクワット", target: "セット 2/2・12回", seconds: 0, tip: "腰が丸まらない深さで丁寧に。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "50秒", seconds: 50, tip: "次は腕立て伏せです。" },
+            { cat: "筋トレ", title: "腕立て伏せ（膝つき可）", target: "セット 1/2・8〜10回", seconds: 0, tip: "顎を突き出さず胸からゆっくり下ろします。" },
+            { cat: "休憩", title: "休憩", target: "50秒", seconds: 50, tip: "肩の力を抜きます。" },
+            { cat: "筋トレ", title: "腕立て伏せ（膝つき可）", target: "セット 2/2・8〜10回", seconds: 0, tip: "余力を残して丁寧に終えます。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "50秒", seconds: 50, tip: "マットに仰向けになりヒップリフトへ。" },
+            { cat: "筋トレ", title: "ヒップリフト", target: "セット 1/2・15回", seconds: 0, tip: "肩〜膝一直線で1秒キープ。" },
+            { cat: "休憩", title: "休憩", target: "45秒", seconds: 45, tip: "腰を緩めます。" },
+            { cat: "筋トレ", title: "ヒップリフト", target: "セット 2/2・15回", seconds: 0, tip: "お尻の締まりを感じながら丁寧に。" },
+            { cat: "休憩", title: "休憩（種目切替）", target: "45秒", seconds: 45, tip: "四つん這いでバードドッグ（またはタオルローイング）へ。" },
+            { cat: "筋トレ", title: "バードドッグ（またはタオルローイング）", target: "セット 1/2・左右各8回", seconds: 0, tip: "腰が反らない高さで2秒キープ。" },
+            { cat: "休憩", title: "休憩", target: "45秒", seconds: 45, tip: "ラスト1セットです。" },
+            { cat: "筋トレ", title: "バードドッグ（またはタオルローイング）", target: "セット 2/2・左右各8回", seconds: 0, tip: "体が傾かないよう丁寧に終えます。" }
+          ],
+          min: [
+            { cat: "休養", title: "完全休養（これで100点！）", target: "またはスクワット10回＋腕立て5回／5分ストレッチ", seconds: 0, tip: "火・木で週2回の筋トレができていれば完全休養でOKです。軽く動きたい日だけ1セット行いましょう。" }
+          ]
+        }
+      };
+
+      // 夜ケア ステップ定義
+      const NIGHT_STEP_MAP = {
+        chin:   { cat: "首リセット", title: "仰向けチンタック", target: "45秒（5秒キープ×5〜8回）", seconds: 45, tip: "マットに仰向けになり、二重顎を作るイメージで顎を軽く引き5秒キープ×5〜8回。" },
+        chestL: { cat: "胸開き", title: "壁で胸開き（左）", target: "25秒", seconds: 25, tip: "左の前腕を壁やドア枠に当て、体を少し前に出して左胸の前を伸ばします。" },
+        chestR: { cat: "胸開き", title: "壁で胸開き（右）", target: "25秒", seconds: 25, tip: "右の前腕を壁に当て、呼吸を止めずに右胸の前を伸ばします。" },
+        hamL:   { cat: "もも裏", title: "仰向けもも裏伸ばし（左）", target: "30秒", seconds: 30, tip: "膝は軽く曲げてOK。腰を丸めず太もも裏が気持ちよく伸びる位置で止めます。" },
+        hamR:   { cat: "もも裏", title: "仰向けもも裏伸ばし（右）", target: "30秒", seconds: 30, tip: "右脚を上げ、腰を丸めず太もも裏をゆっくり伸ばします。" },
+        pelvis: { cat: "骨盤ケア", title: "仰向け骨盤前後傾", target: "40秒（ゆっくり10回）", seconds: 40, tip: "両膝を立て、腰とマットの隙間を潰す・軽く作る動きを10回繰り返します。" }
+      };
+
+      const NIGHT_COURSES = {
+        full:   [NIGHT_STEP_MAP.chin, NIGHT_STEP_MAP.chestL, NIGHT_STEP_MAP.chestR, NIGHT_STEP_MAP.hamL, NIGHT_STEP_MAP.hamR, NIGHT_STEP_MAP.pelvis],
+        neck:   [NIGHT_STEP_MAP.chin, NIGHT_STEP_MAP.chestL, NIGHT_STEP_MAP.chestR],
+        pelvis: [NIGHT_STEP_MAP.hamL, NIGHT_STEP_MAP.hamR, NIGHT_STEP_MAP.pelvis]
+      };
+
+      // =====================================================================
+      // 3. ストレージ管理（habit_nav_v4 + 旧データ互換）
+      // =====================================================================
+      const STORAGE_KEY = "habit_nav_v4";
+      const LEGACY_KEY = "habit_support_app_v2";
+      let storageOk = true;
+
+      function defaultStore() {
+        return {
+          prefs: { soundOn: true, startWeight: 71.0, goalWeight: 64.0, graphDays: 14 },
+          dayStates: {},
+          previewStates: {},
+          logs: {},
+          mealWeeks: {},
+          nightCare: {}
+        };
+      }
+
+      function loadStore() {
+        const base = defaultStore();
+        try {
+          let raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            raw = window.localStorage.getItem(LEGACY_KEY);
+          }
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== "object") return base;
+          return {
+            prefs: Object.assign({}, base.prefs, p.prefs || {}),
+            dayStates: p.dayStates && typeof p.dayStates === "object" ? p.dayStates : {},
+            previewStates: {},
+            logs: p.logs && typeof p.logs === "object" ? p.logs : {},
+            mealWeeks: p.mealWeeks && typeof p.mealWeeks === "object" ? p.mealWeeks : {},
+            nightCare: p.nightCare && typeof p.nightCare === "object" ? p.nightCare : {}
+          };
+        } catch (e) {
+          storageOk = false;
+          return base;
+        }
+      }
+
+      let store = loadStore();
+
+      function saveStore() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            prefs: store.prefs,
+            dayStates: store.dayStates,
+            logs: store.logs,
+            mealWeeks: store.mealWeeks,
+            nightCare: store.nightCare
+          }));
+        } catch (e) {
+          storageOk = false;
+          document.getElementById("storageWarn").classList.remove("hidden");
+        }
+      }
+
+      if (!storageOk) document.getElementById("storageWarn").classList.remove("hidden");
+
+      // 前夜23:15超過の自動反映チェック（今日が火・木で未初期化の場合）
+      if (IS_TODAY_TRAIN && store.nightCare[YESTERDAY_STR] && store.nightCare[YESTERDAY_STR].sleepLate) {
+        if (!store.dayStates[TODAY_STR]) {
+          store.dayStates[TODAY_STR] = {
+            mode: "min",
+            stepIndex: 0,
+            completed: false,
+            completedMode: null,
+            autoMinReason: "sleepLate"
+          };
+          saveStore();
+        }
+      }
+
+      // =====================================================================
+      // 4. トースト＆カスタム確認モーダル
+      // =====================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      let onConfirmCb = null;
+      function openConfirm(title, desc, okText, isDanger, cb) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmDesc").textContent = desc;
+        const okBtn = document.getElementById("btnConfirmOk");
+        okBtn.textContent = okText;
+        okBtn.className = `m-btn ${isDanger ? "m-danger" : "m-primary"}`;
+        onConfirmCb = cb;
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+      document.getElementById("btnConfirmCancel").addEventListener("click", () => {
+        onConfirmCb = null;
+        document.getElementById("confirmModal").classList.add("hidden");
+      });
+      document.getElementById("btnConfirmOk").addEventListener("click", () => {
+        const fn = onConfirmCb;
+        onConfirmCb = null;
+        document.getElementById("confirmModal").classList.add("hidden");
+        if (typeof fn === "function") fn();
+      });
+
+      // =====================================================================
+      // 5. Screen Wake Lock API & Web Audio API（優しい2音チャイム）
+      // =====================================================================
+      let wakeLockSentinel = null;
+      async function requestWakeLock() {
+        try {
+          if ("wakeLock" in navigator && navigator.wakeLock && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+          }
+        } catch (e) {}
+      }
+      function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (e) {}
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") releaseWakeLock();
+      });
+
+      let audioCtx = null;
+      function initAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playChime() {
+        if (store.prefs.soundOn) {
+          const ctx = initAudio();
+          if (ctx) {
+            try {
+              const now = ctx.currentTime;
+              // 優しい2音チャイム（E5 → A5）
+              [{ f: 659.25, t: 0, d: 0.18 }, { f: 880.0, t: 0.18, d: 0.32 }].forEach((n) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(n.f, now + n.t);
+                gain.gain.setValueAtTime(0.001, now + n.t);
+                gain.gain.exponentialRampToValueAtTime(0.16, now + n.t + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + n.t);
+                osc.stop(now + n.t + n.d + 0.02);
+              });
+            } catch (e) {}
+          }
+        }
+        try {
+          if (navigator.vibrate) navigator.vibrate([150, 80, 200]);
+        } catch (e) {}
+      }
+
+      function syncSoundBtn() {
+        const btn = document.getElementById("btnGlobalSound");
+        btn.classList.toggle("on", !!store.prefs.soundOn);
+        btn.textContent = store.prefs.soundOn ? "🔊 音ON" : "🔇 音OFF";
+      }
+      document.getElementById("btnGlobalSound").addEventListener("click", () => {
+        initAudio();
+        store.prefs.soundOn = !store.prefs.soundOn;
+        saveStore();
+        syncSoundBtn();
+        showToast(store.prefs.soundOn ? "タイマー音をONにしました" : "タイマー音をミュートにしました");
+      });
+
+      // =====================================================================
+      // 6. 正確な差分カウントダウンタイマー（ガイド用・夜ケア用）
+      // =====================================================================
+      function fmtSec(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function createTimer(digitsId, toggleId, onFinish) {
+        let timerId = null;
+        let remainMs = 0;
+        let endTime = null;
+        let running = false;
+
+        function updateUI() {
+          const dEl = document.getElementById(digitsId);
+          const bEl = document.getElementById(toggleId);
+          const sec = remainMs / 1000;
+          dEl.textContent = fmtSec(sec);
+          dEl.classList.toggle("done", remainMs <= 0);
+          bEl.textContent = running ? "一時停止" : (remainMs <= 0 ? "もう1回" : "開始");
+          bEl.classList.toggle("running", running);
+        }
+
+        function stop() {
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          if (running && endTime) {
+            remainMs = Math.max(0, endTime - Date.now());
+          }
+          running = false;
+          endTime = null;
+          releaseWakeLock();
+          updateUI();
+        }
+
+        function load(seconds) {
+          stop();
+          remainMs = Math.max(0, (seconds || 0) * 1000);
+          updateUI();
+        }
+
+        function adjust(deltaSec) {
+          const next = Math.max(0, remainMs + deltaSec * 1000);
+          remainMs = next;
+          if (running) {
+            endTime = Date.now() + remainMs;
+          }
+          updateUI();
+        }
+
+        function toggle(defaultSec) {
+          initAudio();
+          if (running) {
+            stop();
+            return;
+          }
+          if (remainMs <= 0 && defaultSec > 0) {
+            remainMs = defaultSec * 1000;
+          }
+          if (remainMs <= 0) return;
+          endTime = Date.now() + remainMs;
+          running = true;
+          requestWakeLock();
+          updateUI();
+          timerId = setInterval(() => {
+            const left = endTime - Date.now();
+            if (left <= 0) {
+              remainMs = 0;
+              running = false;
+              endTime = null;
+              clearInterval(timerId);
+              timerId = null;
+              releaseWakeLock();
+              updateUI();
+              playChime();
+              showToast("タイマー完了！");
+              if (typeof onFinish === "function") onFinish();
+            } else {
+              remainMs = left;
+              updateUI();
+            }
+          }, 200);
+        }
+
+        return { load, stop, toggle, adjust, updateUI };
+      }
+
+      const guideTimer = createTimer("guideTimerDigits", "btnGuideTimerToggle");
+      const nightTimer = createTimer("nightTimerDigits", "btnNightTimerToggle");
+
+      // =====================================================================
+      // 7. 状態アクセサ
+      // =====================================================================
+      let activeTab = "guide";
+      let selectedDay = TODAY_DAY;
+      let selectedWeek = getWeekStart(TODAY_STR);
+
+      function getGuideState(dayKey) {
+        if (dayKey === TODAY_DAY) {
+          if (!store.dayStates[TODAY_STR]) {
+            store.dayStates[TODAY_STR] = { mode: "normal", stepIndex: 0, completed: false, completedMode: null, autoMinReason: null };
+          }
+          return store.dayStates[TODAY_STR];
+        }
+        if (!store.previewStates[dayKey]) {
+          store.previewStates[dayKey] = { mode: "normal", stepIndex: 0, completed: false, completedMode: null, autoMinReason: null };
+        }
+        return store.previewStates[dayKey];
+      }
+
+      function getMealWeek(weekStart) {
+        if (!store.mealWeeks[weekStart]) {
+          store.mealWeeks[weekStart] = {
+            drinking: false,
+            lunches: [],
+            weekendSlots: { satLunch: "none", satDinner: "none", sunLunch: "none", sunDinner: "none" },
+            rules: { isolate: false, oil: false, pasta: false, snack: false }
+          };
+        }
+        if (!store.mealWeeks[weekStart].rules) {
+          store.mealWeeks[weekStart].rules = { isolate: false, oil: false, pasta: false, snack: false };
+        }
+        return store.mealWeeks[weekStart];
+      }
+
+      function getNightState(dateStr) {
+        if (!store.nightCare[dateStr]) {
+          store.nightCare[dateStr] = {
+            sleepLate: false,
+            course: "full",
+            stepIndex: 0,
+            completed: false,
+            checks: { face: false, stretch: false, mat: false, clothes: false }
+          };
+        }
+        if (!store.nightCare[dateStr].course) store.nightCare[dateStr].course = "full";
+        return store.nightCare[dateStr];
+      }
+
+      // =====================================================================
+      // 8. タブ1：ガイド描画
+      // =====================================================================
+      function catClass(cat) {
+        if (cat === "水分") return "cat-water";
+        if (cat === "W-up") return "cat-wup";
+        if (cat === "筋トレ") return "cat-train";
+        if (cat === "休憩") return "cat-rest";
+        if (cat === "ジョグ") return "cat-jog";
+        return "cat-off";
+      }
+
+      function renderHeader() {
+        const w = ["日", "月", "火", "水", "木", "金", "土"][NOW.getDay()];
+        document.getElementById("headerDate").textContent = `${NOW.getMonth() + 1}月${NOW.getDate()}日（${w}）`;
+        syncSoundBtn();
+
+        const ts = getGuideState(TODAY_DAY);
+        const pill = document.getElementById("headerStatus");
+        pill.className = "status-pill";
+        if (ts.completed) {
+          if (ts.completedMode === "min") {
+            pill.textContent = "今日：最低ライン達成";
+            pill.classList.add("done-min");
+          } else {
+            pill.textContent = "今日：通常達成";
+            pill.classList.add("done-normal");
+          }
+        } else {
+          pill.textContent = "今日：未完了";
+        }
+      }
+
+      function highlightMorningSchedule() {
+        const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+        document.querySelectorAll("#morningSchedTable tr").forEach((tr) => {
+          const s = Number(tr.dataset.start);
+          const e = Number(tr.dataset.end);
+          tr.classList.toggle("now-row", nowMin >= s && nowMin < e);
+        });
+      }
+
+      function renderContextBanners() {
+        const stack = document.getElementById("contextStack");
+        stack.innerHTML = "";
+        let hasAny = false;
+
+        const st = getGuideState(TODAY_DAY);
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+
+        // 1. 前夜23:15超過で今日が火・木かつ最低ライン中
+        if (selectedDay === TODAY_DAY && IS_TODAY_TRAIN && st.mode === "min" && st.autoMinReason === "sleepLate" && !st.completed) {
+          hasAny = true;
+          const b = document.createElement("div");
+          b.className = "banner-box banner-amber";
+          b.innerHTML = `<span>前夜23:15超過のため最低ラインを自動選択中（睡眠優先）。余裕があれば上の切替で通常へ戻せます。</span>`;
+          stack.appendChild(b);
+        }
+
+        // 2. 火・木の朝 6:55〜8:10 に通常モードを開いている場合
+        if (selectedDay === TODAY_DAY && IS_TODAY_TRAIN && st.mode === "normal" && !st.completed && nowMin >= 415 && nowMin <= 490) {
+          hasAny = true;
+          const b = document.createElement("div");
+          b.className = "banner-box banner-amber";
+          b.innerHTML = `<span>6:55を過ぎています。焦らず最低ラインへ切り替えますか？</span>`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "banner-action-btn";
+          btn.textContent = "最低ラインへ切り替える";
+          btn.addEventListener("click", () => {
+            st.mode = "min";
+            st.stepIndex = 0;
+            st.completed = false;
+            saveStore();
+            renderGuide(true);
+            showToast("最低ラインに切り替えました");
+          });
+          b.appendChild(btn);
+          stack.appendChild(b);
+        }
+
+        // 3 & 4. 小型チップ（体重未記録／20:00以降の夜ケア）
+        const chips = [];
+        const tLog = store.logs[TODAY_STR];
+        if (!tLog || (typeof tLog.weight !== "number" && !tLog.fatigue)) {
+          chips.push({ text: "⚖ 体重・疲労を記録 →", cls: "", fn: () => switchTab("log") });
+        }
+        if (now.getHours() >= 20) {
+          const ns = getNightState(TODAY_STR);
+          if (!ns.completed) {
+            chips.push({ text: "☾ 夜ケアへ移動 →", cls: "night-chip", fn: () => switchTab("night") });
+          }
+        }
+        if (chips.length > 0) {
+          hasAny = true;
+          const row = document.createElement("div");
+          row.className = "chip-row";
+          chips.forEach((c) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `quick-chip ${c.cls}`;
+            btn.textContent = c.text;
+            btn.addEventListener("click", c.fn);
+            row.appendChild(btn);
+          });
+          stack.appendChild(row);
+        }
+
+        stack.classList.toggle("hidden", !hasAny);
+      }
+
+      function renderGuide(resetTimer = false) {
+        renderHeader();
+        renderContextBanners();
+        highlightMorningSchedule();
+
+        // 曜日ピル
+        const pillsEl = document.getElementById("dayPills");
+        pillsEl.innerHTML = "";
+        DAY_KEYS.forEach((dk) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day-pill";
+          if (dk === selectedDay) btn.classList.add("active");
+          if (dk === TODAY_DAY) btn.classList.add("is-today");
+          btn.innerHTML = `<span>${DAY_JP[dk]}</span><span class="today-tag">今日</span>`;
+          btn.addEventListener("click", () => {
+            if (selectedDay === dk) return;
+            selectedDay = dk;
+            renderGuide(true);
+          });
+          pillsEl.appendChild(btn);
+        });
+
+        const st = getGuideState(selectedDay);
+        const isMin = st.mode === "min";
+        const steps = ROUTINE[selectedDay][st.mode];
+        if (st.stepIndex >= steps.length) st.stepIndex = Math.max(0, steps.length - 1);
+
+        // モード切替トグル
+        document.getElementById("btnModeNormal").className = `mode-btn ${!isMin ? "active-normal" : ""}`;
+        document.getElementById("btnModeMin").className = `mode-btn ${isMin ? "active-min" : ""}`;
+
+        // 進捗
+        document.getElementById("guideSummary").textContent = ROUTINE[selectedDay].summary;
+        const pct = st.completed ? 100 : Math.round((st.stepIndex / steps.length) * 100);
+        document.getElementById("guideProgressText").textContent = st.completed
+          ? `完了 (${steps.length} / ${steps.length})`
+          : `ステップ ${st.stepIndex + 1} / ${steps.length}`;
+        const fill = document.getElementById("guideProgressFill");
+        fill.style.width = `${pct}%`;
+        fill.className = `progress-fill ${isMin ? "amber" : ""}`;
+
+        const stepView = document.getElementById("guideStepView");
+        const compView = document.getElementById("guideCompleteView");
+
+        if (st.completed) {
+          guideTimer.stop();
+          stepView.classList.add("hidden");
+          compView.classList.remove("hidden");
+
+          document.getElementById("guideCompleteIcon").className = `complete-circle ${st.completedMode === "min" ? "amber" : ""}`;
+          document.getElementById("guideCompleteTitle").textContent = st.completedMode === "min" ? "最低ライン達成！" : "今日のメニュー完了！";
+          document.getElementById("guideCompleteDesc").textContent = st.completedMode === "min"
+            ? "ゼロにせず繋いだだけで100点です。無理せず回復を優先しましょう。"
+            : "お疲れさまでした！水分・栄養・睡眠で次の日へ繋げましょう。";
+
+          const pf = (store.logs[TODAY_STR] && store.logs[TODAY_STR].postFeel) || null;
+          document.querySelectorAll("#postFeelRow .choice-btn").forEach((b) => {
+            const v = b.dataset.pf;
+            b.className = "choice-btn";
+            if (v === pf) b.classList.add(v === "refreshed" ? "sel-good" : v === "same" ? "sel-normal" : "sel-worse");
+          });
+        } else {
+          stepView.classList.remove("hidden");
+          compView.classList.add("hidden");
+
+          const step = steps[st.stepIndex];
+          const catEl = document.getElementById("stepCat");
+          catEl.textContent = step.cat;
+          catEl.className = `cat-badge ${catClass(step.cat)}`;
+          document.getElementById("stepIndexText").textContent = `${st.stepIndex + 1} / ${steps.length}`;
+          document.getElementById("stepTitle").textContent = step.title;
+
+          const tEl = document.getElementById("stepTarget");
+          tEl.textContent = step.target;
+          tEl.className = `step-target ${isMin ? "amber" : ""}`;
+          document.getElementById("stepTip").textContent = step.tip;
+
+          const tBox = document.getElementById("guideTimerBox");
+          const jogAdj = document.getElementById("jogAdjustRow");
+          if (step.seconds && step.seconds > 0) {
+            tBox.classList.remove("hidden");
+            jogAdj.classList.toggle("hidden", !step.isJogMain);
+            if (resetTimer) guideTimer.load(step.seconds);
+            else guideTimer.updateUI();
+          } else {
+            guideTimer.stop();
+            tBox.classList.add("hidden");
+          }
+
+          document.getElementById("btnGuidePrev").disabled = st.stepIndex === 0;
+          const nextBtn = document.getElementById("btnGuideNext");
+          nextBtn.textContent = st.stepIndex === steps.length - 1 ? "完了して達成！" : "次へ（完了）";
+          nextBtn.className = `nav-next ${isMin ? "amber" : ""}`;
+        }
+
+        // 全ステップ一覧
+        document.getElementById("jumpListTitle").textContent =
+          `今日の全ステップ一覧（${DAY_JP[selectedDay]}・${isMin ? "最低ライン" : "通常"}・${steps.length}件）`;
+        const ul = document.getElementById("jumpList");
+        ul.innerHTML = "";
+        steps.forEach((step, idx) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jump-btn";
+          const isDone = st.completed || idx < st.stepIndex;
+          const isCurr = !st.completed && idx === st.stepIndex;
+          if (isDone) btn.classList.add("done");
+          if (isCurr) btn.classList.add("current");
+          btn.innerHTML = `
+            <span class="jump-num">${isDone ? "✓" : idx + 1}</span>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column;">
+              <span>${step.title}</span>
+              <span style="font-size:0.72rem;color:var(--text-muted);">${step.cat} / ${step.target}</span>
+            </span>
+          `;
+          btn.addEventListener("click", () => {
+            st.completed = false;
+            st.stepIndex = idx;
+            if (selectedDay === TODAY_DAY) saveStore();
+            renderGuide(true);
+          });
+          li.appendChild(btn);
+          ul.appendChild(li);
+        });
+      }
+
+      // =====================================================================
+      // 9. タブ2：食事枠描画
+      // =====================================================================
+      function renderMealTab() {
+        const wk = getMealWeek(selectedWeek);
+        document.getElementById("mealWeekLabel").textContent = fmtWeekRange(selectedWeek);
+
+        const maxFun = wk.drinking ? 1 : 2;
+        const usedFun = wk.lunches.filter((x) => x.type === "fun").length;
+        const usedMain = wk.lunches.filter((x) => x.type === "main").length;
+        const remainFun = maxFun - usedFun;
+
+        document.getElementById("lunchCountBadge").textContent = `記録 ${wk.lunches.length} / 5`;
+
+        const drinkBtn = document.getElementById("btnDrinkToggle");
+        const drinkPill = document.getElementById("drinkPill");
+        drinkBtn.classList.toggle("active", wk.drinking);
+        drinkPill.textContent = wk.drinking ? "あり（上限1回）" : "なし";
+        drinkPill.className = `mini-badge ${wk.drinking ? "b-amber" : "b-muted"}`;
+
+        const qBox = document.getElementById("funQuotaBox");
+        qBox.classList.toggle("over", remainFun < 0);
+        document.getElementById("funQuotaBig").textContent =
+          remainFun < 0 ? `${Math.abs(remainFun)}回 超過` : `残り ${remainFun} / ${maxFun}回`;
+        const barPct = Math.min(100, Math.round((usedFun / maxFun) * 100));
+        const bar = document.getElementById("funQuotaBar");
+        bar.style.width = `${barPct}%`;
+        bar.className = `progress-fill ${remainFun < 0 ? "amber" : ""}`;
+        document.getElementById("mainCountText").textContent = `主力：${usedMain}回（目安3〜4回）`;
+        document.getElementById("funHintText").textContent =
+          remainFun < 0 ? "残りは海鮮丼・定食で調整" : (wk.drinking ? "飲み会ありで上限1回" : "上限2回");
+
+        // 記録済みログチップ
+        const chipsEl = document.getElementById("lunchLogChips");
+        chipsEl.innerHTML = "";
+        if (wk.lunches.length === 0) {
+          chipsEl.innerHTML = `<span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">まだ記録がありません。上のボタンから追加できます。</span>`;
+        } else {
+          wk.lunches.forEach((item, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = `log-chip ${item.type === "fun" ? "b-amber" : "b-success"}`;
+            b.textContent = `${idx + 1}. ${item.name} ×`;
+            b.addEventListener("click", () => {
+              wk.lunches.splice(idx, 1);
+              saveStore();
+              renderMealTab();
+              showToast(`${item.name} を取り消しました`);
+            });
+            chipsEl.appendChild(b);
+          });
+        }
+
+        // 休日4食スロット
+        let freeCnt = 0, healthyCnt = 0;
+        document.querySelectorAll("#wkndSlotGrid .slot-btn").forEach((btn) => {
+          const val = wk.weekendSlots[btn.dataset.slot] || "none";
+          if (val === "free") freeCnt++;
+          if (val === "healthy") healthyCnt++;
+          btn.className = "slot-btn";
+          const stEl = btn.querySelector(".slot-st");
+          if (val === "healthy") { btn.classList.add("healthy"); stEl.textContent = "✓ 整えた"; }
+          else if (val === "free") { btn.classList.add("free"); stEl.textContent = "★ 自由枠"; }
+          else { stEl.textContent = "未記録"; }
+        });
+
+        const remainFree = Math.max(0, 1 - freeCnt);
+        const badge = document.getElementById("wkndSummaryBadge");
+        badge.textContent = freeCnt > 1 ? `自由枠 ${freeCnt}/1 超過` : `自由枠 残り${remainFree} / 整え ${healthyCnt}`;
+        badge.className = `mini-badge ${freeCnt > 1 ? "b-danger" : freeCnt === 1 ? "b-amber" : "b-primary"}`;
+        document.getElementById("wkndOverWarn").classList.toggle("hidden", freeCnt <= 1);
+
+        // 休日4ルールチェック
+        document.querySelectorAll("#wkndRuleList .check-item").forEach((btn) => {
+          const k = btn.dataset.rkey;
+          const on = !!(wk.rules && wk.rules[k]);
+          btn.classList.toggle("checked", on);
+          btn.querySelector(".check-box").textContent = on ? "✓" : "";
+        });
+      }
+
+      // =====================================================================
+      // 10. タブ3：体重・疲労描画
+      // =====================================================================
+      let formFatigue = null;
+
+      function getSortedWeightDates() {
+        return Object.keys(store.logs)
+          .filter((d) => store.logs[d] && typeof store.logs[d].weight === "number")
+          .sort();
+      }
+
+      function calcAvg7(dateStr) {
+        const start = addDays(dateStr, -6);
+        let sum = 0, cnt = 0;
+        Object.keys(store.logs).forEach((d) => {
+          if (d >= start && d <= dateStr) {
+            const w = store.logs[d] && store.logs[d].weight;
+            if (typeof w === "number") { sum += w; cnt++; }
+          }
+        });
+        return cnt === 0 ? { avg: null, cnt: 0 } : { avg: Math.round((sum / cnt) * 10) / 10, cnt };
+      }
+
+      function getLatestWeight() {
+        const dates = getSortedWeightDates();
+        if (dates.length === 0) return null;
+        const last = dates[dates.length - 1];
+        return { date: last, weight: store.logs[last].weight };
+      }
+
+      function syncFatigueUI() {
+        document.querySelectorAll("#fatigueRow .choice-btn").forEach((b) => {
+          const v = b.dataset.fat;
+          b.className = "choice-btn";
+          if (v === formFatigue) {
+            b.classList.add(v === "good" ? "sel-good" : v === "normal" ? "sel-normal" : "sel-tired");
+          }
+        });
+      }
+
+      function loadLogForm(dateStr) {
+        document.getElementById("logDate").value = dateStr;
+        const entry = store.logs[dateStr];
+        const wEl = document.getElementById("logWeight");
+        const mEl = document.getElementById("logMemo");
+        document.getElementById("logErr").classList.add("hidden");
+
+        const latest = getLatestWeight();
+        document.getElementById("prevWeightHint").textContent = latest ? `前回: ${latest.weight.toFixed(1)}kg` : "";
+
+        if (entry) {
+          wEl.value = typeof entry.weight === "number" ? entry.weight.toFixed(1) : "";
+          formFatigue = entry.fatigue || null;
+          mEl.value = entry.memo || "";
+          document.getElementById("logFormModeHint").textContent = `${fmtJpDate(dateStr)} 編集中`;
+        } else {
+          // 新規時は前回値をプリセット
+          wEl.value = latest ? latest.weight.toFixed(1) : "";
+          formFatigue = null;
+          mEl.value = "";
+          document.getElementById("logFormModeHint").textContent = dateStr === TODAY_STR ? "今日の新規記録" : `${fmtJpDate(dateStr)} 新規`;
+        }
+        syncFatigueUI();
+      }
+
+      function renderLogTab() {
+        const startW = store.prefs.startWeight || 71.0;
+        const goalW = store.prefs.goalWeight || 64.0;
+        const latest = getLatestWeight();
+        const avgInfo = latest ? calcAvg7(latest.date) : { avg: null, cnt: 0 };
+
+        if (latest) {
+          document.getElementById("sumLatestW").textContent = `${latest.weight.toFixed(1)} kg`;
+          document.getElementById("sumLatestD").textContent = fmtJpDate(latest.date);
+        } else {
+          document.getElementById("sumLatestW").textContent = "--.- kg";
+          document.getElementById("sumLatestD").textContent = "記録なし";
+        }
+
+        if (avgInfo.avg !== null) {
+          document.getElementById("sumAvg7W").textContent = `${avgInfo.avg.toFixed(1)} kg`;
+          document.getElementById("sumAvg7C").textContent = `${avgInfo.cnt}日平均`;
+          const rem = avgInfo.avg - goalW;
+          document.getElementById("sumRemainW").textContent = rem <= 0 ? "達成！" : `${rem.toFixed(1)} kg`;
+          const pct = Math.max(0, Math.min(100, Math.round(((startW - avgInfo.avg) / Math.max(0.1, startW - goalW)) * 100)));
+          document.getElementById("sumRemainPct").textContent = `進捗 ${pct}%`;
+          document.getElementById("goalBarLabel").textContent = `${pct}%`;
+          document.getElementById("goalBarFill").style.width = `${pct}%`;
+        } else {
+          document.getElementById("sumAvg7W").textContent = "--.- kg";
+          document.getElementById("sumAvg7C").textContent = "記録なし";
+          document.getElementById("sumRemainW").textContent = "--.- kg";
+          document.getElementById("sumRemainPct").textContent = "進捗 0%";
+          document.getElementById("goalBarLabel").textContent = "0%";
+          document.getElementById("goalBarFill").style.width = "0%";
+        }
+
+        // SVGグラフ
+        const days = store.prefs.graphDays || 14;
+        document.getElementById("btnGraph14").classList.toggle("active", days === 14);
+        document.getElementById("btnGraph30").classList.toggle("active", days === 30);
+
+        const chartBox = document.getElementById("svgChartBox");
+        const startD = addDays(TODAY_STR, -(days - 1));
+        const pts = [];
+        for (let i = 0; i < days; i++) {
+          const ds = addDays(startD, i);
+          const e = store.logs[ds];
+          if (e && typeof e.weight === "number") {
+            pts.push({ idx: i, date: ds, w: e.weight, avg: calcAvg7(ds).avg });
+          }
+        }
+
+        if (pts.length < 2) {
+          chartBox.innerHTML = `<div class="empty-box">体重が2日分以上記録されると、単日体重と7日移動平均のグラフが表示されます。</div>`;
+        } else {
+          const W = 330, H = 180, pL = 36, pR = 12, pT = 14, pB = 26;
+          const pw = W - pL - pR, ph = H - pT - pB;
+          const vals = pts.flatMap((p) => [p.w, p.avg]).concat([goalW]);
+          let minV = Math.min(...vals), maxV = Math.max(...vals);
+          if (maxV - minV < 2) { minV -= 1; maxV += 1; }
+          else { const m = (maxV - minV) * 0.12; minV -= m; maxV += m; }
+
+          const x = (i) => pL + (i / Math.max(1, days - 1)) * pw;
+          const y = (v) => pT + (1 - (v - minV) / (maxV - minV)) * ph;
+
+          let grid = "";
+          [maxV, (maxV + minV) / 2, minV].forEach((v) => {
+            const yy = y(v).toFixed(1);
+            grid += `<line x1="${pL}" y1="${yy}" x2="${W - pR}" y2="${yy}" stroke="var(--border)" stroke-width="1"/>`;
+            grid += `<text x="${pL - 5}" y="${Number(yy) + 3}" text-anchor="end" font-size="9.5" fill="var(--text-muted)">${v.toFixed(1)}</text>`;
+          });
+
+          const mid = Math.floor((days - 1) / 2);
+          let xAxis = "";
+          [
+            { i: 0, l: startD.slice(5).replace("-", "/") },
+            { i: mid, l: addDays(startD, mid).slice(5).replace("-", "/") },
+            { i: days - 1, l: TODAY_STR.slice(5).replace("-", "/") }
+          ].forEach((a) => {
+            xAxis += `<text x="${x(a.i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">${a.l}</text>`;
+          });
+
+          const gy = y(goalW).toFixed(1);
+          const goalLine = `<line x1="${pL}" y1="${gy}" x2="${W - pR}" y2="${gy}" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+          const sPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.idx).toFixed(1)},${y(p.w).toFixed(1)}`).join(" ");
+          const dots = pts.map((p) => `<circle cx="${x(p.idx).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="2.8" fill="var(--text-muted)" opacity="0.6"/>`).join("");
+          const aPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.idx).toFixed(1)},${y(p.avg).toFixed(1)}`).join(" ");
+
+          chartBox.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="overflow:visible;">
+              ${grid}${goalLine}
+              <path d="${sPath}" fill="none" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.45"/>
+              ${dots}
+              <path d="${aPath}" fill="none" stroke="var(--primary)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              ${xAxis}
+            </svg>
+          `;
+        }
+
+        // 履歴一覧
+        const allDates = Array.from(new Set([
+          ...Object.keys(store.logs),
+          ...Object.keys(store.dayStates),
+          ...Object.keys(store.nightCare)
+        ])).sort().reverse();
+        document.getElementById("historyCount").textContent = `${allDates.length}件`;
+
+        const listEl = document.getElementById("historyList");
+        listEl.innerHTML = "";
+        if (allDates.length === 0) {
+          listEl.innerHTML = `<div class="empty-box">まだ記録がありません。</div>`;
+          return;
+        }
+
+        allDates.forEach((ds) => {
+          const log = store.logs[ds] || {};
+          const gd = store.dayStates[ds] || {};
+          const nc = store.nightCare[ds] || {};
+          const avg = typeof log.weight === "number" ? calcAvg7(ds).avg : null;
+
+          let badges = "";
+          if (log.fatigue === "good") badges += `<span class="mini-badge b-success">朝:元気</span>`;
+          if (log.fatigue === "normal") badges += `<span class="mini-badge b-primary">朝:ふつう</span>`;
+          if (log.fatigue === "tired") badges += `<span class="mini-badge b-amber">朝:ぐったり</span>`;
+          if (gd.completed) badges += gd.completedMode === "min"
+            ? `<span class="mini-badge b-amber">最低ライン達成</span>`
+            : `<span class="mini-badge b-success">ガイド達成</span>`;
+          if (log.postFeel === "refreshed") badges += `<span class="mini-badge b-success">運動後:スッキリ</span>`;
+          if (log.postFeel === "same") badges += `<span class="mini-badge b-primary">運動後:変化なし</span>`;
+          if (log.postFeel === "worse") badges += `<span class="mini-badge b-danger">運動後:だるさ増</span>`;
+          if (nc.completed) badges += `<span class="mini-badge b-night">夜ケア済</span>`;
+
+          const div = document.createElement("div");
+          div.className = "history-item";
+          div.innerHTML = `
+            <div class="history-top">
+              <span>${fmtJpDate(ds)}</span>
+              <span>${typeof log.weight === "number" ? `${log.weight.toFixed(1)} kg` : "体重未記録"}${avg !== null ? ` <span style="font-size:0.72rem;color:var(--primary);">7日平均 ${avg.toFixed(1)}kg</span>` : ""}</span>
+            </div>
+            ${log.memo ? `<div style="font-size:0.76rem;color:var(--text-sub);">📝 ${escapeHtml(log.memo)}</div>` : ""}
+            <div class="history-bottom">
+              <div class="chip-wrap" style="gap:4px;">${badges || `<span class="mini-badge b-muted">記録あり</span>`}</div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="act-btn edit-btn">編集</button>
+                <button type="button" class="act-btn del del-btn">削除</button>
+              </div>
+            </div>
+          `;
+
+          div.querySelector(".edit-btn").addEventListener("click", () => {
+            loadLogForm(ds);
+            document.getElementById("logDate").scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast(`${fmtJpDate(ds)} を読み込みました`);
+          });
+
+          div.querySelector(".del-btn").addEventListener("click", () => {
+            openConfirm("記録を削除しますか？", `${fmtJpDate(ds)} の記録を削除します。この操作は元に戻せません。`, "削除する", true, () => {
+              delete store.logs[ds];
+              delete store.dayStates[ds];
+              delete store.nightCare[ds];
+              saveStore();
+              if (document.getElementById("logDate").value === ds) loadLogForm(ds);
+              renderLogTab();
+              renderHeader();
+              showToast("記録を削除しました");
+            });
+          });
+
+          listEl.appendChild(div);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // =====================================================================
+      // 11. タブ4：夜ケア描画
+      // =====================================================================
+      function renderNightTab(resetTimer = false) {
+        const ns = getNightState(TODAY_STR);
+
+        const heroBadge = document.getElementById("nightHeroBadge");
+        heroBadge.textContent = ns.completed ? "✓ 今日完了" : "未完了";
+        heroBadge.style.background = ns.completed ? "rgba(16,185,129,0.4)" : "rgba(255,255,255,0.2)";
+
+        // 23:15 就寝安全弁
+        document.getElementById("tomorrowTag").textContent =
+          IS_TOMORROW_TRAIN ? `明日(${DAY_JP[TOMORROW_DAY]})は朝トレ日` : `明日(${DAY_JP[TOMORROW_DAY]})は通常日`;
+        document.getElementById("btnValveOk").className = `valve-btn ${!ns.sleepLate ? "sel-ok" : ""}`;
+        document.getElementById("btnValveLate").className = `valve-btn ${ns.sleepLate ? "sel-late" : ""}`;
+
+        const notice = document.getElementById("valveNotice");
+        if (ns.sleepLate) {
+          notice.classList.remove("hidden");
+          notice.textContent = IS_TOMORROW_TRAIN
+            ? "明朝のガイドを最低ラインで自動予約しました（明日6:45起き・睡眠優先）。"
+            : "23:15超過を記録しました。明朝は無理せず睡眠を優先しましょう。";
+        } else {
+          notice.classList.add("hidden");
+        }
+
+        // コース切替＆ステップ
+        document.querySelectorAll("#nightCoursePills .course-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.course === ns.course);
+        });
+        const steps = NIGHT_COURSES[ns.course] || NIGHT_COURSES.full;
+        if (ns.stepIndex >= steps.length) ns.stepIndex = Math.max(0, steps.length - 1);
+
+        const pct = ns.completed ? 100 : Math.round((ns.stepIndex / steps.length) * 100);
+        document.getElementById("nightProgText").textContent = `${pct}%`;
+        document.getElementById("nightProgFill").style.width = `${pct}%`;
+
+        const sView = document.getElementById("nightStepView");
+        const cView = document.getElementById("nightCompleteView");
+        if (ns.completed) {
+          nightTimer.stop();
+          sView.classList.add("hidden");
+          cView.classList.remove("hidden");
+        } else {
+          sView.classList.remove("hidden");
+          cView.classList.add("hidden");
+
+          const step = steps[ns.stepIndex];
+          document.getElementById("nightStepCat").textContent = step.cat;
+          document.getElementById("nightStepCount").textContent = `${ns.stepIndex + 1} / ${steps.length}`;
+          document.getElementById("nightStepTitle").textContent = step.title;
+          document.getElementById("nightStepTarget").textContent = step.target;
+          document.getElementById("nightStepTip").textContent = step.tip;
+
+          if (resetTimer) nightTimer.load(step.seconds);
+          else nightTimer.updateUI();
+
+          document.getElementById("btnNightPrev").disabled = ns.stepIndex === 0;
+          document.getElementById("btnNightNext").textContent =
+            ns.stepIndex === steps.length - 1 ? "夜ケアを完了！" : "次へ（完了）";
+        }
+
+        // 夜ルーティン＆前夜準備チェックリスト
+        const items = [
+          { k: "face", label: "顔トレ完了", hl: false },
+          { k: "stretch", label: "いつものストレッチ完了", hl: false },
+          { k: "mat", label: IS_TOMORROW_TRAIN ? "★翌朝用マット＆フェイスタオルをセット（明日は朝トレ！）" : "翌朝用マット＆フェイスタオルをセット（月・水曜用）", hl: IS_TOMORROW_TRAIN },
+          { k: "clothes", label: "翌朝の服・カバン準備", hl: false }
+        ];
+        const listEl = document.getElementById("nightCheckList");
+        listEl.innerHTML = "";
+        let doneCnt = 0;
+        items.forEach((it) => {
+          const on = !!(ns.checks && ns.checks[it.k]);
+          if (on) doneCnt++;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `check-item ${on ? "night-checked" : (it.hl ? "highlight" : "")}`;
+          btn.innerHTML = `<span class="check-box">${on ? "✓" : ""}</span><span>${it.label}</span>`;
+          btn.addEventListener("click", () => {
+            ns.checks[it.k] = !ns.checks[it.k];
+            saveStore();
+            renderNightTab(false);
+          });
+          listEl.appendChild(btn);
+        });
+        document.getElementById("nightCheckBadge").textContent = `${doneCnt} / ${items.length}`;
+      }
+
+      // =====================================================================
+      // 12. タブ切替
+      // =====================================================================
+      function switchTab(tab) {
+        activeTab = tab;
+        guideTimer.stop();
+        nightTimer.stop();
+
+        const map = {
+          guide: { sec: "secGuide", nav: "navGuide" },
+          meal:  { sec: "secMeal",  nav: "navMeal" },
+          log:   { sec: "secLog",   nav: "navLog" },
+          night: { sec: "secNight", nav: "navNight" }
+        };
+
+        Object.keys(map).forEach((k) => {
+          document.getElementById(map[k].sec).classList.toggle("hidden", k !== tab);
+          const n = document.getElementById(map[k].nav);
+          n.classList.toggle("active", k === tab);
+          n.classList.toggle("night-tab", k === "night" && tab === "night");
+        });
+
+        if (tab === "guide") renderGuide(false);
+        else if (tab === "meal") renderMealTab();
+        else if (tab === "log") renderLogTab();
+        else renderNightTab(false);
+
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      // =====================================================================
+      // 13. イベントリスナー登録
+      // =====================================================================
+      document.getElementById("navGuide").addEventListener("click", () => switchTab("guide"));
+      document.getElementById("navMeal").addEventListener("click",  () => switchTab("meal"));
+      document.getElementById("navLog").addEventListener("click",   () => switchTab("log"));
+      document.getElementById("navNight").addEventListener("click", () => switchTab("night"));
+
+      // タブ1：ガイド
+      document.getElementById("btnModeNormal").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        if (st.mode === "normal") return;
+        st.mode = "normal";
+        st.stepIndex = 0;
+        st.completed = false;
+        st.autoMinReason = null;
+        if (selectedDay === TODAY_DAY) saveStore();
+        renderGuide(true);
+      });
+
+      document.getElementById("btnModeMin").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        if (st.mode === "min") return;
+        st.mode = "min";
+        st.stepIndex = 0;
+        st.completed = false;
+        if (selectedDay === TODAY_DAY) saveStore();
+        renderGuide(true);
+      });
+
+      document.getElementById("btnGuidePrev").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        if (st.stepIndex > 0) {
+          st.stepIndex--;
+          if (selectedDay === TODAY_DAY) saveStore();
+          renderGuide(true);
+        }
+      });
+
+      document.getElementById("btnGuideNext").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        const steps = ROUTINE[selectedDay][st.mode];
+        if (st.stepIndex < steps.length - 1) {
+          st.stepIndex++;
+        } else {
+          st.completed = true;
+          st.completedMode = st.mode;
+          playChime();
+          showToast(st.mode === "min" ? "最低ライン達成！100点です" : "今日のメニュー完了！");
+        }
+        if (selectedDay === TODAY_DAY) saveStore();
+        renderGuide(true);
+      });
+
+      document.getElementById("btnGuideResetDay").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        st.stepIndex = 0;
+        st.completed = false;
+        st.completedMode = null;
+        if (selectedDay === TODAY_DAY) saveStore();
+        renderGuide(true);
+      });
+
+      document.getElementById("btnGuideTimerToggle").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        const step = ROUTINE[selectedDay][st.mode][st.stepIndex];
+        guideTimer.toggle(step ? step.seconds : 0);
+      });
+      document.getElementById("btnGuideTimerReset").addEventListener("click", () => {
+        const st = getGuideState(selectedDay);
+        const step = ROUTINE[selectedDay][st.mode][st.stepIndex];
+        guideTimer.load(step ? step.seconds : 0);
+      });
+      document.getElementById("btnGuideTimerPlus10").addEventListener("click", () => guideTimer.adjust(10));
+      document.getElementById("btnJogMinus60").addEventListener("click", () => guideTimer.adjust(-60));
+      document.getElementById("btnJogPlus60").addEventListener("click", () => guideTimer.adjust(60));
+
+      document.querySelectorAll("#postFeelRow .choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.pf;
+          if (!store.logs[TODAY_STR]) store.logs[TODAY_STR] = { weight: null, fatigue: null, postFeel: null, memo: "" };
+          store.logs[TODAY_STR].postFeel = store.logs[TODAY_STR].postFeel === val ? null : val;
+          saveStore();
+          renderGuide(false);
+          showToast("運動後の体調を記録しました");
+        });
+      });
+
+      // タブ2：食事枠
+      document.getElementById("btnMealPrevW").addEventListener("click", () => { selectedWeek = addDays(selectedWeek, -7); renderMealTab(); });
+      document.getElementById("btnMealNextW").addEventListener("click", () => { selectedWeek = addDays(selectedWeek, 7); renderMealTab(); });
+      document.getElementById("btnDrinkToggle").addEventListener("click", () => {
+        const wk = getMealWeek(selectedWeek);
+        wk.drinking = !wk.drinking;
+        saveStore();
+        renderMealTab();
+        showToast(wk.drinking ? "飲み会あり：楽しみ枠の上限を1回に調整" : "飲み会なし：上限2回に戻しました");
+      });
+      document.querySelectorAll(".meal-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wk = getMealWeek(selectedWeek);
+          wk.lunches.push({ type: btn.dataset.mtype, name: btn.dataset.mname });
+          saveStore();
+          renderMealTab();
+          showToast(`平日昼に「${btn.dataset.mname}」を記録`);
+        });
+      });
+      document.querySelectorAll("#wkndSlotGrid .slot-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wk = getMealWeek(selectedWeek);
+          const k = btn.dataset.slot;
+          const cur = wk.weekendSlots[k] || "none";
+          wk.weekendSlots[k] = cur === "none" ? "healthy" : cur === "healthy" ? "free" : "none";
+          saveStore();
+          renderMealTab();
+        });
+      });
+      document.querySelectorAll("#wkndRuleList .check-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wk = getMealWeek(selectedWeek);
+          const k = btn.dataset.rkey;
+          wk.rules[k] = !wk.rules[k];
+          saveStore();
+          renderMealTab();
+        });
+      });
+
+      // タブ3：体重・疲労
+      document.getElementById("logDate").addEventListener("change", (e) => {
+        if (e.target.value) loadLogForm(e.target.value);
+      });
+      document.querySelectorAll(".adj-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const delta = parseFloat(btn.dataset.adj);
+          const input = document.getElementById("logWeight");
+          let val = parseFloat(input.value);
+          if (isNaN(val)) {
+            const latest = getLatestWeight();
+            val = latest ? latest.weight : store.prefs.startWeight;
+          }
+          val = Math.max(30, Math.min(200, Math.round((val + delta) * 10) / 10));
+          input.value = val.toFixed(1);
+        });
+      });
+      document.querySelectorAll("#fatigueRow .choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = btn.dataset.fat;
+          formFatigue = formFatigue === v ? null : v;
+          syncFatigueUI();
+        });
+      });
+      document.getElementById("btnSaveLog").addEventListener("click", () => {
+        const ds = document.getElementById("logDate").value || TODAY_STR;
+        const rawW = document.getElementById("logWeight").value.trim();
+        const memo = document.getElementById("logMemo").value.trim();
+        const err = document.getElementById("logErr");
+        err.classList.add("hidden");
+
+        let wVal = null;
+        if (rawW !== "") {
+          const parsed = parseFloat(rawW);
+          if (isNaN(parsed) || parsed < 30 || parsed > 200) {
+            err.textContent = "体重は 30.0〜200.0 kg の範囲で入力してください。";
+            err.classList.remove("hidden");
+            return;
+          }
+          wVal = Math.round(parsed * 10) / 10;
+        }
+        if (wVal === null && !formFatigue && !memo) {
+          err.textContent = "体重・疲労度・メモのいずれかを入力してください。";
+          err.classList.remove("hidden");
+          return;
+        }
+
+        const prevPost = (store.logs[ds] && store.logs[ds].postFeel) || null;
+        store.logs[ds] = { weight: wVal, fatigue: formFatigue, postFeel: prevPost, memo };
+        saveStore();
+        renderLogTab();
+        showToast(`${fmtJpDate(ds)} の記録を保存しました`);
+
+        const tiredBanner = document.getElementById("tiredSwitchBanner");
+        tiredBanner.classList.toggle("hidden", !(ds === TODAY_STR && formFatigue === "tired"));
+      });
+
+      document.getElementById("btnTiredToMin").addEventListener("click", () => {
+        selectedDay = TODAY_DAY;
+        const st = getGuideState(TODAY_DAY);
+        st.mode = "min";
+        st.stepIndex = 0;
+        st.completed = false;
+        saveStore();
+        document.getElementById("tiredSwitchBanner").classList.add("hidden");
+        switchTab("guide");
+        renderGuide(true);
+        showToast("今日のガイドを最低ラインへ切り替えました");
+      });
+
+      document.getElementById("btnGraph14").addEventListener("click", () => { store.prefs.graphDays = 14; saveStore(); renderLogTab(); });
+      document.getElementById("btnGraph30").addEventListener("click", () => { store.prefs.graphDays = 30; saveStore(); renderLogTab(); });
+
+      // JSON エクスポート／インポート
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        try {
+          const json = JSON.stringify({
+            version: 4,
+            exportedAt: new Date().toISOString(),
+            prefs: store.prefs,
+            dayStates: store.dayStates,
+            logs: store.logs,
+            mealWeeks: store.mealWeeks,
+            nightCare: store.nightCare
+          }, null, 2);
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `habit_nav_backup_${TODAY_STR}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("JSONファイルを書き出しました");
+        } catch (e) {
+          const err = document.getElementById("backupErr");
+          err.textContent = "書き出しに失敗しました。";
+          err.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        document.getElementById("backupErr").classList.add("hidden");
+        document.getElementById("fileImportJson").click();
+      });
+
+      document.getElementById("fileImportJson").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        const err = document.getElementById("backupErr");
+        err.classList.add("hidden");
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const p = JSON.parse(reader.result);
+            if (!p || typeof p !== "object" || typeof p.logs !== "object") throw new Error("invalid");
+            openConfirm("バックアップを復元しますか？", "現在の記録は読み込んだJSONデータで上書きされます。", "復元する", false, () => {
+              store.prefs = Object.assign({}, store.prefs, p.prefs || {});
+              store.dayStates = p.dayStates && typeof p.dayStates === "object" ? p.dayStates : {};
+              store.logs = p.logs;
+              store.mealWeeks = p.mealWeeks && typeof p.mealWeeks === "object" ? p.mealWeeks : {};
+              store.nightCare = p.nightCare && typeof p.nightCare === "object" ? p.nightCare : {};
+              saveStore();
+              loadLogForm(TODAY_STR);
+              renderGuide(true);
+              renderMealTab();
+              renderLogTab();
+              renderNightTab(true);
+              showToast("バックアップを復元しました");
+            });
+          } catch (ex) {
+            err.textContent = "JSON形式が正しくありません。バックアップファイルを確認してください。";
+            err.classList.remove("hidden");
+          } finally {
+            e.target.value = "";
+          }
+        };
+        reader.onerror = () => {
+          err.textContent = "ファイルの読み込みに失敗しました。";
+          err.classList.remove("hidden");
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // タブ4：夜ケア
+      function setSleepLate(isLate) {
+        const ns = getNightState(TODAY_STR);
+        ns.sleepLate = isLate;
+        if (IS_TOMORROW_TRAIN) {
+          if (isLate) {
+            store.dayStates[TOMORROW_STR] = {
+              mode: "min",
+              stepIndex: 0,
+              completed: false,
+              completedMode: null,
+              autoMinReason: "sleepLate"
+            };
+            showToast("明朝のガイドを最低ラインで自動予約しました");
+          } else if (store.dayStates[TOMORROW_STR] && store.dayStates[TOMORROW_STR].autoMinReason === "sleepLate") {
+            delete store.dayStates[TOMORROW_STR];
+            showToast("明朝の最低ライン予約を解除しました");
+          }
+        } else {
+          showToast(isLate ? "23:15超過を記録しました" : "23:15までの就寝目標に設定しました");
+        }
+        saveStore();
+        renderNightTab(false);
+      }
+
+      document.getElementById("btnValveOk").addEventListener("click", () => setSleepLate(false));
+      document.getElementById("btnValveLate").addEventListener("click", () => setSleepLate(true));
+
+      document.querySelectorAll("#nightCoursePills .course-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ns = getNightState(TODAY_STR);
+          ns.course = btn.dataset.course;
+          ns.stepIndex = 0;
+          ns.completed = false;
+          saveStore();
+          renderNightTab(true);
+        });
+      });
+
+      document.getElementById("btnNightPrev").addEventListener("click", () => {
+        const ns = getNightState(TODAY_STR);
+        if (ns.stepIndex > 0) {
+          ns.stepIndex--;
+          saveStore();
+          renderNightTab(true);
+        }
+      });
+
+      document.getElementById("btnNightNext").addEventListener("click", () => {
+        const ns = getNightState(TODAY_STR);
+        const steps = NIGHT_COURSES[ns.course] || NIGHT_COURSES.full;
+        if (ns.stepIndex < steps.length - 1) {
+          ns.stepIndex++;
+        } else {
+          ns.completed = true;
+          playChime();
+          showToast("今日の夜ケア完了！おやすみなさい");
+        }
+        saveStore();
+        renderNightTab(true);
+      });
+
+      document.getElementById("btnNightReset").addEventListener("click", () => {
+        const ns = getNightState(TODAY_STR);
+        ns.stepIndex = 0;
+        ns.completed = false;
+        saveStore();
+        renderNightTab(true);
+      });
+
+      document.getElementById("btnNightTimerToggle").addEventListener("click", () => {
+        const ns = getNightState(TODAY_STR);
+        const step = (NIGHT_COURSES[ns.course] || NIGHT_COURSES.full)[ns.stepIndex];
+        nightTimer.toggle(step ? step.seconds : 0);
+      });
+      document.getElementById("btnNightTimerReset").addEventListener("click", () => {
+        const ns = getNightState(TODAY_STR);
+        const step = (NIGHT_COURSES[ns.course] || NIGHT_COURSES.full)[ns.stepIndex];
+        nightTimer.load(step ? step.seconds : 0);
+      });
+      document.getElementById("btnNightTimerPlus10").addEventListener("click", () => nightTimer.adjust(10));
+
+      // =====================================================================
+      // 14. 初期起動
+      // =====================================================================
+      loadLogForm(TODAY_STR);
+      renderGuide(true);
+    })();
+  </script>
+</body>
+</html>
