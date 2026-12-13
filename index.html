@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="習慣ナビ">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>習慣ナビ｜健康・減量・姿勢サポート</title>
   <!-- データURIのSVGファビコン -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f766e'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%23ffffff' stroke-width='10' stroke-opacity='0.25'/%3E%3Cpath d='M42 66l15 15 30-34' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -3498,6 +3500,12 @@
       // =====================================================================
       loadLogForm(TODAY_STR);
       renderGuide(true);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
